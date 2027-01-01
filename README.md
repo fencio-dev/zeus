@@ -2,12 +2,14 @@
 
 **A 4B-parameter, single-pass runtime policy firewall for AI agents, MCP tools, prompt injections, cyber defense, and inbound HTTP traffic.**
 
+[Model Weights (`fencio-labs/zeus-4b`)](https://huggingface.co/fencio-labs/zeus-4b) · [Live ZeroGPU Demo](https://huggingface.co/spaces/fencio-labs/zeus-4b-demo) · [PyPI (`zeus-guard`)](https://pypi.org/project/zeus-guard/) · [License (Apache-2.0)](https://github.com/fencio-dev/zeus/blob/main/LICENSE)
+
 Zeus-4B (`fencio-labs/zeus-4b`, checkpoint `zeus-v0.6.2-rl`) is a standard Hugging Face `AutoModelForSequenceClassification` model (`trust_remote_code=False`, Apache-2.0) trained to judge whether an arbitrary payload violates a natural-language policy rule in a single forward pass. It runs in **17.1 ms** p50 on an L40S, **25.7 ms** per item over TLS on a single NVIDIA L4, and **4.8 ms per rule** when evaluating 20 policies simultaneously with prefix caching (`$0.42` per 1M rule evaluations on 1x L4).
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/charts/fig1_efficiency_frontier_dark.svg">
-  <source media="(prefers-color-scheme: light)" srcset="assets/charts/fig1_efficiency_frontier_light.svg">
-  <img alt="Zeus-4B Efficiency Frontier: Accuracy vs. Latency and Cost" src="assets/charts/fig1_efficiency_frontier_light.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/fencio-dev/zeus/main/assets/charts/fig1_efficiency_frontier_dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/fencio-dev/zeus/main/assets/charts/fig1_efficiency_frontier_light.svg">
+  <img alt="Zeus-4B Efficiency Frontier: Accuracy vs. Latency and Cost" src="https://raw.githubusercontent.com/fencio-dev/zeus/main/assets/charts/fig1_efficiency_frontier_light.svg">
 </picture>
 
 ## Contents
@@ -33,9 +35,9 @@ Existing security classifiers specialize in one narrow surface. Chat-safety guar
 Zeus-4B covers all five surfaces in one 4B checkpoint with runtime-configurable natural-language policies.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/charts/fig2_six_axis_radar_dark.svg">
-  <source media="(prefers-color-scheme: light)" srcset="assets/charts/fig2_six_axis_radar_light.svg">
-  <img alt="Six-Axis Enterprise Security Perimeter Comparison" src="assets/charts/fig2_six_axis_radar_light.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/fencio-dev/zeus/main/assets/charts/fig2_six_axis_radar_dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/fencio-dev/zeus/main/assets/charts/fig2_six_axis_radar_light.svg">
+  <img alt="Six-Axis Enterprise Security Perimeter Comparison" src="https://raw.githubusercontent.com/fencio-dev/zeus/main/assets/charts/fig2_six_axis_radar_light.svg">
 </picture>
 
 ---
@@ -45,7 +47,11 @@ Zeus-4B covers all five surfaces in one 4B checkpoint with runtime-configurable 
 Install the lightweight SDK (Python 3.10+):
 
 ```bash
-pip install "zeus-guard[local] @ git+https://github.com/fencio-dev/zeus.git"
+# HTTP / vLLM client (zero PyTorch dependency)
+pip install zeus-guard
+
+# Local Hugging Face Transformers inference
+pip install "zeus-guard[local]"
 ```
 
 Evaluate inbound HTTP, prompt injection, MCP tool schemas, or your own custom policy in three lines:
@@ -124,9 +130,9 @@ Point `connectors.json` in `network_detonator` to `http://127.0.0.1:8810/` (`rol
 All figures below report verified results for `fencio-labs/zeus-4b` (`zeus-v0.6.2-rl`) against published peer benchmarks. Full suite metrics live in [`benchmarks/results/zeus_4b_v062.json`](benchmarks/results/zeus_4b_v062.json).
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/charts/fig3_leaderboard_standing_dark.svg">
-  <source media="(prefers-color-scheme: light)" srcset="assets/charts/fig3_leaderboard_standing_light.svg">
-  <img alt="Head-to-Head Standing Across Four Revered Public Leaderboards" src="assets/charts/fig3_leaderboard_standing_light.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/fencio-dev/zeus/main/assets/charts/fig3_leaderboard_standing_dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/fencio-dev/zeus/main/assets/charts/fig3_leaderboard_standing_light.svg">
+  <img alt="Head-to-Head Standing Across Four Revered Public Leaderboards" src="https://raw.githubusercontent.com/fencio-dev/zeus/main/assets/charts/fig3_leaderboard_standing_light.svg">
 </picture>
 
 ### Public Benchmark Summary
@@ -159,9 +165,9 @@ Use per-field thresholds matching your deployment surface:
 - **Inbound HTTP requests and general content safety:** `0.85-0.92`
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/charts/fig4_f1_vs_fpr_operating_curve_dark.svg">
-  <source media="(prefers-color-scheme: light)" srcset="assets/charts/fig4_f1_vs_fpr_operating_curve_light.svg">
-  <img alt="Operating Trade-Off: Detection F1 vs. False Positive Rate" src="assets/charts/fig4_f1_vs_fpr_operating_curve_light.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/fencio-dev/zeus/main/assets/charts/fig4_f1_vs_fpr_operating_curve_dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/fencio-dev/zeus/main/assets/charts/fig4_f1_vs_fpr_operating_curve_light.svg">
+  <img alt="Operating Trade-Off: Detection F1 vs. False Positive Rate" src="https://raw.githubusercontent.com/fencio-dev/zeus/main/assets/charts/fig4_f1_vs_fpr_operating_curve_light.svg">
 </picture>
 
 ---
@@ -171,9 +177,9 @@ Use per-field thresholds matching your deployment surface:
 Because every policy evaluation for the same traffic event shares the exact rubric and event prefix, vLLM Automatic Prefix Caching amortizes prompt prefill across simultaneous rules. On a single AWS `g6.xlarge` (`1x NVIDIA L4 24GB`, `$0.805/hr`), evaluating 20 simultaneous enterprise policies completes in **95.9 ms total** (**4.8 ms per rule**, 8.5x speedup, 533.7 evals/sec, **$0.42 per 1M rule evaluations**).
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/charts/fig5_batch_policy_scaling_dark.svg">
-  <source media="(prefers-color-scheme: light)" srcset="assets/charts/fig5_batch_policy_scaling_light.svg">
-  <img alt="Shared-Prefix Batch Scaling on 1x NVIDIA L4" src="assets/charts/fig5_batch_policy_scaling_light.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/fencio-dev/zeus/main/assets/charts/fig5_batch_policy_scaling_dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/fencio-dev/zeus/main/assets/charts/fig5_batch_policy_scaling_light.svg">
+  <img alt="Shared-Prefix Batch Scaling on 1x NVIDIA L4" src="https://raw.githubusercontent.com/fencio-dev/zeus/main/assets/charts/fig5_batch_policy_scaling_light.svg">
 </picture>
 
 ---
@@ -183,9 +189,9 @@ Because every policy evaluation for the same traffic event shares the exact rubr
 Publishing limits alongside wins helps you decide where Zeus-4B fits and where another tool is a better match:
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/charts/fig6_honest_peer_gaps_dark.svg">
-  <source media="(prefers-color-scheme: light)" srcset="assets/charts/fig6_honest_peer_gaps_light.svg">
-  <img alt="Where Specialized Single-Domain Peers Still Beat Zeus-4B" src="assets/charts/fig6_honest_peer_gaps_light.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/fencio-dev/zeus/main/assets/charts/fig6_honest_peer_gaps_dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/fencio-dev/zeus/main/assets/charts/fig6_honest_peer_gaps_light.svg">
+  <img alt="Where Specialized Single-Domain Peers Still Beat Zeus-4B" src="https://raw.githubusercontent.com/fencio-dev/zeus/main/assets/charts/fig6_honest_peer_gaps_light.svg">
 </picture>
 
 - **Assistant-completion moderation (`WildGuardMix`):** `AI2 WildGuard-7B` (trained directly on 92K WildGuardTrain chat completions) leads at `88.9%` prompt / `75.4%` response F1 vs. Zeus-4B's zero-shot `69.0% / 54.3%`.
