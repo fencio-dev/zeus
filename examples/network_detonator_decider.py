@@ -2,7 +2,7 @@
 
 Usage:
     1. Start vLLM:
-       vllm serve fencio-dev/zeus-4b --task classify --port 8000
+       vllm serve fencio-labs/zeus-4b --task classify --port 8000
     2. Start this decider:
        python3 examples/network_detonator_decider.py
     3. Point network_detonator's connectors.json at http://127.0.0.1:8810/

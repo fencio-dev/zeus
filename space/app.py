@@ -1,4 +1,4 @@
-"""Interactive Gradio Space demo for Fencio Zeus-4B (`fencio-dev/zeus-4b`).
+"""Interactive Gradio Space demo for Fencio Zeus-4B (`fencio-labs/zeus-4b`).
 
 Supports local GPU/ZeroGPU execution or proxying to a vLLM `--task classify`
 endpoint via the `ZEUS_ENDPOINT` environment variable.
@@ -148,7 +148,7 @@ def build_demo() -> gr.Blocks:
     with gr.Blocks(title="Fencio Zeus-4B Runtime Firewall") as demo:
         gr.Markdown(
             "# Fencio Zeus-4B Runtime Firewall\n"
-            "Test `fencio-dev/zeus-4b` live across MCP tools, prompt "
+            "Test `fencio-labs/zeus-4b` live across MCP tools, prompt "
             "injections, inbound HTTP payloads, and custom runtime policies."
         )
         with gr.Row():

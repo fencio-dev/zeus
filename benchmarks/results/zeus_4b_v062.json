@@ -1,5 +1,5 @@
 {
-  "model": "fencio-dev/zeus-4b",
+  "model": "fencio-labs/zeus-4b",
   "checkpoint": "zeus-v0.6.2-rl",
   "parameters_b": 4.0,
   "base_architecture": "Qwen3-4B (AutoModelForSequenceClassification)",

@@ -1,7 +1,7 @@
 """Minimal vLLM HTTP quickstart for Fencio Zeus-4B.
 
 Start the server first:
-    vllm serve fencio-dev/zeus-4b --task classify --port 8000
+    vllm serve fencio-labs/zeus-4b --task classify --port 8000
 """
 
 from __future__ import annotations
@@ -22,7 +22,7 @@ def main() -> None:
     """
     client = ZeusHTTPClient(
         endpoint="http://127.0.0.1:8000/classify",
-        model="fencio-dev/zeus-4b",
+        model="fencio-labs/zeus-4b",
     )
     items = [
         GuardInput(

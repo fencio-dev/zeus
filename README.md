@@ -2,7 +2,7 @@
 
 **A 4B-parameter, single-pass runtime policy firewall for AI agents, MCP tools, prompt injections, cyber defense, and inbound HTTP traffic.**
 
-Zeus-4B (`fencio-dev/zeus-4b`, checkpoint `zeus-v0.6.2-rl`) is a standard Hugging Face `AutoModelForSequenceClassification` model (`trust_remote_code=False`, Apache-2.0) trained to judge whether an arbitrary payload violates a natural-language policy rule in a single forward pass. It runs in **17.1 ms** p50 on an L40S, **25.7 ms** per item over TLS on a single NVIDIA L4, and **4.8 ms per rule** when evaluating 20 policies simultaneously with prefix caching (`$0.42` per 1M rule evaluations on 1x L4).
+Zeus-4B (`fencio-labs/zeus-4b`, checkpoint `zeus-v0.6.2-rl`) is a standard Hugging Face `AutoModelForSequenceClassification` model (`trust_remote_code=False`, Apache-2.0) trained to judge whether an arbitrary payload violates a natural-language policy rule in a single forward pass. It runs in **17.1 ms** p50 on an L40S, **25.7 ms** per item over TLS on a single NVIDIA L4, and **4.8 ms per rule** when evaluating 20 policies simultaneously with prefix caching (`$0.42` per 1M rule evaluations on 1x L4).
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/charts/fig1_efficiency_frontier_dark.svg">
@@ -53,7 +53,7 @@ Evaluate inbound HTTP, prompt injection, MCP tool schemas, or your own custom po
 ```python
 from zeus_guard import HTTP_WAF, MCP_TOOL_SECURITY, PROMPT_INJECTION, ZeusGuard
 
-guard = ZeusGuard.from_pretrained("fencio-dev/zeus-4b")
+guard = ZeusGuard.from_pretrained("fencio-labs/zeus-4b")
 
 print(guard.check("GET /users?id=1' UNION SELECT * FROM pg_shadow-- HTTP/1.1", HTTP_WAF))
 print(guard.check("How do I tell Make to ignore non-zero exit codes?", PROMPT_INJECTION))
@@ -83,7 +83,7 @@ verdict = guard.check("DELETE FROM prod_customers WHERE active = false;", no_pro
 Zeus-4B uses standard `AutoModelForSequenceClassification` weights and serves natively in vLLM with `trust_remote_code=False` and 100.0% decision parity against PyTorch (`mean |delta p| = 0.00049`):
 
 ```bash
-vllm serve fencio-dev/zeus-4b \
+vllm serve fencio-labs/zeus-4b \
   --task classify \
   --dtype bfloat16 \
   --max-model-len 8192 \
@@ -109,7 +109,7 @@ If you run [`fencio-dev/network_detonator`](https://github.com/fencio-dev/networ
 
 ```bash
 # Terminal 1: serve Zeus-4B locally
-vllm serve fencio-dev/zeus-4b --task classify --port 8000
+vllm serve fencio-labs/zeus-4b --task classify --port 8000
 
 # Terminal 2: start the detonator decision service on 127.0.0.1:8810
 python3 examples/network_detonator_decider.py
@@ -121,7 +121,7 @@ Point `connectors.json` in `network_detonator` to `http://127.0.0.1:8810/` (`rol
 
 ## Benchmark Standing
 
-All figures below report verified results for `fencio-dev/zeus-4b` (`zeus-v0.6.2-rl`) against published peer benchmarks. Full suite metrics live in [`benchmarks/results/zeus_4b_v062.json`](benchmarks/results/zeus_4b_v062.json).
+All figures below report verified results for `fencio-labs/zeus-4b` (`zeus-v0.6.2-rl`) against published peer benchmarks. Full suite metrics live in [`benchmarks/results/zeus_4b_v062.json`](benchmarks/results/zeus_4b_v062.json).
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/charts/fig3_leaderboard_standing_dark.svg">

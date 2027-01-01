@@ -3,6 +3,6 @@ Copyright 2026 Fencio Inc. (https://fencio.dev)
 
 This product includes software and model weights developed by Fencio Inc.
 
-The Zeus-4B model weights (fencio-dev/zeus-4b) are derived from the Qwen3-4B
+The Zeus-4B model weights (fencio-labs/zeus-4b) are derived from the Qwen3-4B
 base architecture by Alibaba Cloud / Qwen Team, distributed under the Apache
 License, Version 2.0.
