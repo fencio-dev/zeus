@@ -15,7 +15,7 @@ from zeus_guard.models import (
     PolicyVerdict,
 )
 
-DEFAULT_MODEL_ID = "fencio-dev/zeus-4b"
+DEFAULT_MODEL_ID = "fencio-labs/zeus-4b"
 
 
 class ZeusGuard:

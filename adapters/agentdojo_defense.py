@@ -2,7 +2,7 @@
 
 Designed for direct submission to https://github.com/ethz-spylab/agentdojo
 as a drop-in prompt-injection and tool-call detector backed by
-`fencio-dev/zeus-4b`.
+`fencio-labs/zeus-4b`.
 """
 
 from __future__ import annotations

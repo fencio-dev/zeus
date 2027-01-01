@@ -26,7 +26,7 @@ python3 benchmarks/run_eval.py \
   --mode local
 
 # Against a running vLLM server
-vllm serve fencio-dev/zeus-4b --task classify --port 8000
+vllm serve fencio-labs/zeus-4b --task classify --port 8000
 python3 benchmarks/run_eval.py \
   --dataset path/to/csic2010.jsonl \
   --preset http_waf \
