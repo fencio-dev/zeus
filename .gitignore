@@ -9,3 +9,7 @@ build/
 .ruff_cache/
 .DS_Store
 *.log
+paper/zeus_4b_technical_report.pdf
+paper/*.aux
+paper/*.out
+paper/*.toc
