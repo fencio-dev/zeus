@@ -668,8 +668,8 @@ def fig3_leaderboard_standing(data: dict[str, Any], t: ThemeTokens) -> str:
         "Head-to-Head Standing Across Four Revered Public Leaderboards",
         "Fixed 0%-100% score axes comparing Zeus-4B against top open and "
         "commercial peers across each benchmark family.",
-        "Panel A compares Zeus 4-suite overlap (85.7%) vs Cisco S7 13-set "
-        "pooled F1 (62.9%); Panel D WAF peers show GoTestWAF scores.",
+        "Panel A: Zeus 4-suite overlap (85.7%) vs Cisco S7 13-set F1 "
+        "(62.9%); Panel D peers: GoTestWAF.",
         "".join(parts),
         t,
     )
@@ -1024,8 +1024,8 @@ def fig6_honest_gaps(data: dict[str, Any], t: ThemeTokens) -> str:
         "Where Specialized Single-Domain Peers Still Beat Zeus-4B",
         "Published alongside our wins so security engineers and researchers "
         "know exact model scope boundaries before deployment.",
-        "WildGuard-7B trained on 92K WildGuardTrain completions; "
-        "Qwen3Guard-8B is 2x params; Cisco S7 is a 31B+Gemini ensemble.",
+        "WildGuard-7B: 92K WildGuardTrain; "
+        "Qwen3Guard-8B: 2x params; Cisco S7: 31B+Gemini ensemble.",
         "".join(parts),
         t,
     )

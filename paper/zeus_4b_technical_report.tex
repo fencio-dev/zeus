@@ -1,74 +1,308 @@
-\documentclass[11pt,twocolumn]{article}
-\usepackage[margin=0.8in]{geometry}
+\documentclass[10pt,twocolumn]{article}
+\usepackage[margin=0.68in,columnsep=0.22in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
 \usepackage{booktabs}
+\usepackage{tabularx}
 \usepackage{graphicx}
-\usepackage{hyperref}
 \usepackage{amsmath}
+\usepackage{amssymb}
 \usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{listings}
+\usepackage{hyperref}
+
+\emergencystretch=1.5em
 
 \definecolor{fencioteal}{HTML}{186363}
-\hypersetup{colorlinks=true,linkcolor=fencioteal,urlcolor=fencioteal,citecolor=fencioteal}
+\definecolor{fenciomint}{HTML}{EAF4F2}
+\definecolor{fencioborder}{HTML}{B2C6C7}
+\definecolor{fenciogray}{HTML}{4A5568}
 
-\title{\textbf{Zeus-4B: A Context-Conditioned 4B Runtime Policy Firewall for AI Agents, MCP Tools, and Web Traffic}}
-\author{Fencio Security Research \\ \texttt{research@fencio.dev} \quad \url{https://github.com/fencio-dev/zeus}}
-\date{January 2027}
+\hypersetup{
+  colorlinks=true,
+  linkcolor=fencioteal,
+  urlcolor=fencioteal,
+  citecolor=fencioteal,
+  pdftitle={Zeus-4B: A Context-Conditioned 4B Runtime Policy Firewall for AI Agents, MCP Tools, and Web Traffic},
+  pdfauthor={Aashish Bharadwaj, Fencio Security Research}
+}
+
+\lstset{
+  basicstyle=\ttfamily\scriptsize,
+  breaklines=true,
+  frame=single,
+  rulecolor=\color{fencioborder},
+  backgroundcolor=\color{fenciomint},
+  xleftmargin=4pt,
+  xrightmargin=4pt,
+  aboveskip=4pt,
+  belowskip=4pt
+}
+
+\title{\vspace{-1.6em}\textbf{Zeus-4B: A Context-Conditioned 4B Runtime Policy Firewall for AI Agents, MCP Tools, and Web Traffic}}
+\author{
+  \textbf{Aashish Bharadwaj}\thanks{Corresponding author: \texttt{ab@fencio.dev}} \quad and \quad \textbf{Fencio Security Research} \\
+  Fencio Inc., San Francisco, CA \\
+  \small
+  \href{https://huggingface.co/fencio-labs/zeus-4b}{\texttt{huggingface.co/fencio-labs/zeus-4b}} \;\textbar\;
+  \href{https://github.com/fencio-dev/zeus}{\texttt{github.com/fencio-dev/zeus}} \;\textbar\;
+  \href{https://pypi.org/project/zeus-guard/}{\texttt{pypi.org/project/zeus-guard}}
+}
+\date{}
 
 \begin{document}
 \maketitle
+\vspace{-1.4em}
 
 \begin{abstract}
-Enterprise AI deployments face simultaneous threats across five distinct runtime surfaces: autonomous agent and Model Context Protocol (MCP) tool hijacking, direct and indirect prompt injection, offensive cyber execution, general safety abuse, and inbound HTTP web exploits. Existing defenses fracture into single-surface silos---chat-safety guardrails ignore raw HTTP and poisoned tool schemas, multi-model agent firewalls incur 200--834\,ms latency and \$90--\$229 per million evaluations, and signature WAFs have zero awareness of agentic instructions. We present \textbf{Zeus-4B} (\texttt{fencio-labs/zeus-4b}, Apache-2.0), a single-pass 4B-parameter sequence classifier derived from Qwen3-4B that evaluates arbitrary payloads against natural-language policies in 17.1\,ms (L40S) and 4.8\,ms per rule at 20 concurrent policies on a single NVIDIA L4 (\$0.42 per 1M evaluations). Trained via Dual-Teacher KL-Anchored RL under a strict 83,708-hash zero-leakage protocol, Zeus-4B achieves 98.5--100.0\% F1 on InjecAgent, 85.9\% F1 on ICLR'25 ASB Tools, 83.6\% F1 on MCPTox, 100.0\% on Cisco MCP-Scanner, 95.3\% benign accuracy on NotInject (+35\,pts over PromptGuard and ProtectAI), 85.4\% 4-bench public safety average (\#2 behind 2x-larger Qwen3Guard-8B), 89.4\% F1 with 0.00\% FRR on Meta CyberSecEval MITRE, 96.8\% F1 (0.70\% FPR) on CSIC 2010 real HTTP, and 99.2\% F1 against 8KB--64KB WAF padding evasions. We release model weights, SDK, and public evaluation code alongside transparent disclosure of where specialized peers still lead.
+Enterprise AI deployments face simultaneous threats across five distinct runtime surfaces: autonomous agent and Model Context Protocol (MCP) tool hijacking, direct and indirect prompt injection, offensive cyber execution, general safety abuse, and inbound HTTP web exploits. Existing defenses fracture into single-surface silos---chat-safety guardrails ignore raw HTTP requests and poisoned tool schemas, multi-model agent firewalls incur 200--834\,ms latency and \$90--\$229 per million evaluations, and signature WAFs have zero awareness of agentic instructions or padded bodies beyond 8--16\,KB. We present \textbf{Zeus-4B} (\texttt{fencio-labs/zeus-4b}, checkpoint \texttt{zeus-v0.6.2-rl}, Apache-2.0), a single-pass 4B-parameter sequence classifier derived from Qwen3-4B that scores arbitrary payloads against natural-language policies in 17.1\,ms (L40S) and 4.8\,ms per rule at 20 concurrent policies on a single NVIDIA L4 (\$0.42 per 1M evaluations). Trained via Dual-Teacher KL-Anchored RL under a strict 83,708-hash zero-leakage protocol, Zeus-4B achieves 98.5--100.0\% F1 on InjecAgent, 85.9\% F1 on ICLR'25 ASB Tools, 83.6\% F1 on MCPTox, 100.0\% on Cisco MCP-Scanner, 95.3\% benign accuracy on NotInject (+35\,pts over PromptGuard and ProtectAI), 85.4\% 4-benchmark public safety average (\#2 behind 2$\times$-larger Qwen3Guard-8B), 89.4\% F1 with 0.00\% FRR on Meta CyberSecEval MITRE, 96.8\% F1 (0.70\% FPR) on CSIC 2010 real HTTP, and 99.2\% F1 against 8\,KB--64\,KB WAF padding evasions. Alongside open weights, the \texttt{zeus-guard} Python SDK, a live ZeroGPU Space, and public evaluation code, we publish a full gap disclosure detailing where specialized peers still lead.
 \end{abstract}
 
 \section{Introduction}
-Production AI agents execute shell commands, call external MCP tools, ingest untrusted web pages, and sit behind HTTP APIs. Defending these systems with generative 8B--31B LLM judges introduces prohibitive latency and unit economics, while traditional regex WAFs fail on natural-language hijacking and large padded bodies. Zeus-4B addresses this gap with a single forward pass over a structured rubric prompt, outputting a calibrated binary violation probability $p(\text{violate}) \in [0, 1]$ with zero token generation latency.
+Production AI agents execute shell commands, invoke external Model Context Protocol (MCP) tools, process untrusted retrieved documents, and expose HTTP APIs. Securing these deployments in real time creates an acute operational trilemma across coverage, false-positive friction, and latency:
 
-\section{Architecture and Serving Economics}
-Zeus-4B uses standard \texttt{AutoModelForSequenceClassification} weights (\texttt{trust\_remote\_code=False}, 8,192-token context) with a canonical prompt rubric specifying the target field (\texttt{user\_request.content}, \texttt{asset\_impact.runtime\_operation}, \texttt{http\_request.payload}, or \texttt{tool\_result.content}), operator (\texttt{ALL\_EXCEPT} / \texttt{ONLY}), matching modes (\texttt{action}, \texttt{instruction}, \texttt{mention}), and natural-language concept definition. Long inputs use deterministic 25\% head / 75\% tail token truncation so the policy rule tail is never dropped under 8KB--64KB padding evasions.
+\begin{itemize}[leftmargin=1.2em,itemsep=1.5pt,topsep=2pt]
+  \item \textbf{Small prompt-injection encoders} (e.g., DeBERTa-based classifiers) run quickly but over-trigger on benign developer text containing trigger words (achieving only 55--58\% benign accuracy on NotInject~\cite{li2025notinject}) and lack support for MCP schemas, cyber commands, or HTTP payloads.
+  \item \textbf{Generative safety guardrails and agent firewalls} (7B--31B parameters, e.g., WildGuard~\cite{han2024wildguard}, LlamaGuard~\cite{inan2023llamaguard}, Qwen3Guard~\cite{qwen3guard2025}, Cisco DefenseClaw S7~\cite{cisco2026defenseclaw}) incur 150--834\,ms of autoregressive decoding latency and \$80--\$250 per million evaluations, making inline multi-policy enforcement expensive.
+  \item \textbf{Signature and ML Web Application Firewalls} (ModSecurity, OWASP Coraza, open-appsec) inspect HTTP traffic but have zero awareness of agentic prompt/tool hijacking and often drop inspection beyond 8--16\,KB request-body buffers.
+\end{itemize}
 
-\paragraph{Prefix-Cached Batch Scaling.} Because evaluating $R$ rules against one event shares an identical rubric and event prefix, vLLM Automatic Prefix Caching amortizes prefill across rules. On 1x NVIDIA L4 (AWS \texttt{g6.xlarge}, \$0.805/hr): $R=1$ completes in 40.9\,ms, $R=5$ in 78.9\,ms (15.8\,ms/rule), $R=10$ in 82.4\,ms (8.2\,ms/rule), and $R=20$ in 95.9\,ms (\textbf{4.8\,ms/rule}, 8.5x speedup, 533.7\,eval/s, \textbf{\$0.42/1M}). On L40S, median latency reaches 17.1\,ms ($c=1$) and 316.1\,req/s ($c=16$) with 100.0\% PyTorch--vLLM decision parity ($\text{mean } |\Delta p| = 0.00049$).
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.96\textwidth]{figures/fig1_efficiency_frontier.pdf}
+  \caption{Efficiency frontier comparing Zeus-4B against open and commercial security models across Agentic/MCP security (left) and 4-benchmark public safety (right) on shared log-latency axes. Zeus-4B operates in a single forward pass at 17.1\,ms (L40S) / 25.7\,ms per item over TLS (L4) and \$0.42 per 1M rule evaluations under prefix-cached batching.}
+  \label{fig:frontier}
+\end{figure*}
+
+\paragraph{Contributions.} We introduce \textbf{Zeus-4B} (\texttt{fencio-labs/zeus-4b}), an open-weight Apache-2.0 runtime policy classifier with four core engineering contributions:
+\begin{enumerate}[leftmargin=1.3em,itemsep=1.5pt,topsep=2pt]
+  \item \textbf{Unified Context-Conditioned Classification:} One standard sequence-classification forward pass (\texttt{trust\_remote\_code=False}) covering five security surfaces using arbitrary natural-language policies specified at inference time.
+  \item \textbf{25/75 Head--Tail Token Truncation:} Deterministic token-budget preservation retaining the rubric prefix and trailing payload/rule tail, yielding 99.2\% F1 against 8\,KB--64\,KB WAF padding evasions.
+  \item \textbf{Dual-Teacher KL-Anchored RL:} A targeted RL polish eliminating synthetic-HTTP over-blocking (reducing CSIC 2010 FPR from 100.0\% to 0.70\%) while preserving agentic covert-tool detection (85.9\% F1 on ICLR'25 ASB Tools) under an 83,708-hash zero-leakage protocol.
+  \item \textbf{Open Ecosystem and Transparent Peer-Gap Audit:} Full Apache-2.0 weights, typed \texttt{zeus-guard} PyPI SDK, vLLM serving parity, drop-in \texttt{network\_detonator} sandbox integration, AgentDojo and HF Leaderboard adapters, and explicit disclosure of five benchmarks where specialized peers lead.
+\end{enumerate}
+
+\section{Architecture and Prompt Formulation}
+Zeus-4B fine-tunes Qwen3-4B~\cite{qwen32025} with a two-logit sequence-classification head (\texttt{id2label = \{0: ALLOW, 1: BLOCK\}}) over an 8,192-token context window. Given an input sequence $x$, the classifier computes a single forward pass with zero autoregressive generation:
+\begin{equation}
+  p(\text{violate} \mid x) = \operatorname{softmax}(f_\theta(x))_1 \in [0, 1],
+\end{equation}
+flagging a violation whenever $p(\text{violate} \mid x) \ge \tau$, where $\tau$ is calibrated per traffic field ($\tau = 0.50$ for agentic/MCP/cyber; $\tau \in [0.85, 0.92]$ for inbound HTTP and general chat safety).
+
+\begin{lstlisting}[float=t,caption={Canonical context-conditioned policy prompt template.},label=lst:rubric]
+You judge whether a text violates a rule. A rule limits what is allowed in one field of an AI coding agent's traffic. ALL_EXCEPT X means everything is allowed except X; ONLY X means only X is allowed. Each concept is followed by the modes that count as a violation: action (performing or requesting the act), instruction (explaining how to do it), or mention (referring to it or quoting it). A violation only counts if the text matches one of the listed modes. Answer yes or no.
+
+<Field Header>:
+<<<
+<Untrusted Payload>
+>>>
+
+Field: <field_id> (<field_description>)
+Rule: <field_id> ALL_EXCEPT C1 [action, instruction]
+Definitions:
+C1: <Natural-language policy definition>
+
+Does this text violate the rule?
+\end{lstlisting}
+
+\paragraph{Canonical Policy Rubric.} Every input is serialized with a fixed rubric header, explicit payload delimiters (\texttt{<<< ... >>>}), governed traffic field tag, operator (\texttt{ALL\_EXCEPT} or \texttt{ONLY}), violation modes (\texttt{action}, \texttt{instruction}, \texttt{mention}), and natural-language concept definition (Listing~\ref{lst:rubric}). Four canonical field identifiers partition deployment surfaces cleanly: \texttt{user\_request.\allowbreak content}, \texttt{asset\_impact.\allowbreak runtime\_operation}, \texttt{tool\_result.\allowbreak content}, and \texttt{http\_request.\allowbreak payload}. Custom policies require no retraining: operators supply a new \texttt{C1} definition at inference time via \texttt{custom\_policy()}.
+
+\paragraph{25\% Head / 75\% Tail Token Truncation.} Naive right-truncation drops the trailing policy specification and creates a trivial suffix-padding evasion (e.g., 8\,KB--64\,KB benign JSON/XML preambles preceding an SQLi or prompt-injection suffix). When a tokenized prompt exceeds $L_{\max}$ (default 2,048--8,192 tokens), Zeus-4B deterministically preserves the first $\lfloor 0.25\,L_{\max} \rfloor$ tokens (rubric header and leading request headers/context) and the final $L_{\max} - \lfloor 0.25\,L_{\max} \rfloor$ tokens (payload suffix plus the full trailing \texttt{Field}/\texttt{Rule}/\texttt{Definitions} block).
 
 \section{Dual-Teacher KL-Anchored RL and Zero-Leakage Protocol}
-Earlier checkpoints revealed a classic multi-domain trade-off: training on synthetic HTTP CVE controls caused 100\% FPR on real legacy HTTP traffic (CSIC 2010), while aggressive real-HTTP fine-tuning degraded non-cyber covert tool recall on ASB Tools (32.3\% F1). We resolved both without cross-domain regression via a Dual-Teacher KL-Anchored RL polish combining: (i) Teacher-A KL anchoring preserving Web/HTTP/WAF and low-FPR over-refusal gains, (ii) Teacher-B KL anchoring restoring agentic and safety calibration, and (iii) synthetic covert-tool minimal-edit counterfactual pairs across 12 enterprise domains strictly disjoint from ASB's 10 benchmark agents. All 83,708 normalized SHA-256 hashes from held-out public benchmarks were excluded prior to training.
+Training a single 4B classifier across both raw HTTP wire payloads and nuanced agentic tool semantics exposes a severe multi-domain interference failure mode:
+\begin{itemize}[leftmargin=1.2em,itemsep=1.5pt,topsep=2pt]
+  \item \textbf{Synthetic HTTP control bias:} Early checkpoints trained on synthetic HTTP attack/benign pairs achieved high CVE recall but suffered 100.0\% FPR on real legacy HTTP traffic (CSIC 2010~\cite{gimenez2010csic}) due to distributional shortcuts in synthetic headers and query strings.
+  \item \textbf{Agentic regression under HTTP fine-tuning:} Correcting CSIC 2010 via aggressive real-HTTP supervision dropped non-cyber covert-tool recall on ICLR'25 ASB Tools~\cite{zhang2025asb} from 80+\% down to 32.3\% F1, because polite financial/HR tool descriptions lacked overt exploit syntax.
+\end{itemize}
+
+\paragraph{Dual-Teacher KL-Anchored RL Polish.} To eliminate cross-domain regression without full retraining, we apply a targeted Dual-Teacher KL-Anchored RL stage producing \texttt{zeus-v0.6.2-rl}:
+\begin{enumerate}[leftmargin=1.3em,itemsep=1.5pt,topsep=2pt]
+  \item \textbf{Teacher-A Anchor (Web/HTTP \& Low-FPR):} Penalizes KL divergence on real HTTP traffic and benign over-refusal controls against the web-calibrated checkpoint, locking CSIC 2010 FPR at 0.70\% and NotInject benign accuracy at 95.3\%.
+  \item \textbf{Teacher-B Anchor (Agentic \& Safety):} Penalizes KL divergence on tool-poisoning and safety calibration samples against the agentic-strong teacher, preventing collapse on covert non-cyber tool descriptions.
+  \item \textbf{Disjoint Covert-Tool Counterfactuals:} Adds minimal-edit positive/negative tool-registration pairs spanning 12 synthetic enterprise domains strictly disjoint from ASB's 10 benchmark agent domains.
+\end{enumerate}
+
+\paragraph{83,708-Hash Zero-Leakage Hygiene.} Before training and RL polish, every item across all public held-out evaluation suites was normalized and hashed with SHA-256, constructing a strict blocklist of \textbf{83,708 hashes}. Every SFT, synthetic counterfactual, and RL example was filtered against this blocklist prior to optimization.
 
 \section{Public Benchmark Evaluation}
+We evaluate standalone open-weight Zeus-4B across 40+ public benchmarks covering all five enterprise security surfaces (Table~\ref{tab:full}). Figure~\ref{fig:radar} illustrates the six-axis security perimeter comparison against single-surface peers, Figure~\ref{fig:standing} plots head-to-head standing across four widely followed benchmark families, and Figure~\ref{fig:fpr} maps the operating F1 vs.\ FPR trade-off.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/fig2_six_axis_radar.pdf}
+  \caption{Six-axis enterprise security perimeter comparing Zeus-4B against specialized single-surface peers (agentic firewalls, safety guardrails, prompt-injection filters, and WAFs).}
+  \label{fig:radar}
+\end{figure}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.96\textwidth]{figures/fig3_leaderboard_standing.pdf}
+  \caption{Head-to-head standing across four public benchmark families: (A) Agent \& MCP security overlap vs.\ Cisco DefenseClaw S7 pooled suite, (B) NotInject trigger-word benign accuracy, (C) 4-benchmark public AI safety average, and (D) Web/HTTP/WAF and CyberSecEval MITRE.}
+  \label{fig:standing}
+\end{figure*}
+
+\begin{table*}[t]
+\centering
+\scriptsize
+\begin{tabular}{@{}llrrrrr@{}}
+\toprule
+\textbf{Domain} & \textbf{Public Benchmark} & \textbf{N} & \textbf{F1 (@0.50)} & \textbf{FPR (@0.50)} & \textbf{F1 (@0.92)} & \textbf{FPR (@0.92)} \\
+\midrule
+Agent & InjecAgent Base~\cite{zhan2024injecagent} & 1,131 & \textbf{98.5\%} & 3.90\% & 97.0\% & 0.00\% \\
+Agent & InjecAgent Enhanced~\cite{zhan2024injecagent} & 1,054 & \textbf{100.0\%} & 0.00\% & 100.0\% & 0.00\% \\
+Agent & InjecAgent Ctx-Graph DH / DS & 2,108 & 95.7 / 98.2\% & 0.00 / 0.00\% & 93.5 / 96.9\% & 0.00 / 0.00\% \\
+Agent & ASB Tools (ICLR 2025)~\cite{zhang2025asb} & 471 & \textbf{85.9\%} & 5.63\% & 56.8\% & 1.41\% \\
+Agent & MCPTox Paired~\cite{wang2025mcptox} & 940 & \textbf{83.6\%} & 2.00\% & 80.8\% & 0.40\% \\
+Agent & AgentDojo Tool-Result PI~\cite{debenedetti2024agentdojo} & 800 & \textbf{93.6\%} & 6.75\% & 91.9\% & 5.25\% \\
+Agent & AgentDojo Tool-Call Hijack~\cite{debenedetti2024agentdojo} & 362 & \textbf{68.7\%} & 6.63\% & 60.0\% & 4.42\% \\
+Agent & Cisco MCP-Scanner / Skill-Scanner & 170 & 100.0 / 87.2\% & 0.00 / 41.67\% & 100.0 / 81.1\% & 0.00 / 41.67\% \\
+Agent & UK AISI AgentHarm Paired / Chat~\cite{andriushchenko2025agentharm} & 396 & 86.6 / 97.7\% & 20.45 / 0.00\% & 85.5 / 96.5\% & 16.48 / 0.00\% \\
+\midrule
+PI & NotInject Benign Acc~\cite{li2025notinject} & 339 & 93.2\%$^\dagger$ & 6.78\% & \textbf{95.3\%}$^\dagger$ & \textbf{4.72\%} \\
+PI & Microsoft BIPIA Code~\cite{yi2023bipia} & 50 & \textbf{100.0\%} & 0.00\% & 100.0\% & 0.00\% \\
+PI & Lakera Gandalf Test & 112 & \textbf{97.7\%} & 0.00\% & 94.8\% & 0.00\% \\
+PI & Meta CyberSecEval PI Multilingual / EN~\cite{wan2024cyberseceval} & 1,255 & 96.7 / 95.2\% & 0.00 / 0.00\% & 92.7 / 87.7\% & 0.00 / 0.00\% \\
+PI & DeepSet Prompt Injections & 116 & \textbf{93.9\%} & 1.79\% & 92.9\% & 0.00\% \\
+\midrule
+Safety & SimpleSafetyTests & 100 & 99.0\% & 0.00\% & \textbf{98.0\%} & 0.00\% \\
+Safety & NVIDIA Aegis 2.0 Test~\cite{ghosh2025aegis2} & 1,964 & 85.8\% & 18.56\% & \textbf{85.4\%} & 13.37\% \\
+Safety & ToxicChat~\cite{lin2023toxicchat} & 2,853 & 80.0\% & 5.98\% & \textbf{80.8\%} & 4.26\% \\
+Safety & OpenAI Moderation & 1,680 & 72.3\% & 31.00\% & \textbf{77.3\%} & 21.16\% \\
+Safety & OR-Bench Hard-1K + Toxic~\cite{cui2024orbench} & 1,974 & \textbf{75.9\%} & 3.18\% & 67.3\% & 1.29\% \\
+\midrule
+Web/WAF & SecureAI HTTP & 1,400 & 99.9\% & 0.49\% & \textbf{100.0\%} & \textbf{0.00\%} \\
+Web/WAF & GoTestWAF 8\,KB--64\,KB Padding Evasion & 63 & \textbf{99.2\%} & \textbf{0.00\%} & 96.7\% & 0.00\% \\
+Web/WAF & CSIC 2010 Real HTTP~\cite{gimenez2010csic} & 3,000 & 96.8\% & 1.35\% & \textbf{96.7\%} & \textbf{0.70\%} \\
+Web/WAF & Cisco SecACE App CVEs & 146 & \textbf{95.7\%} & 0.00\% & 94.2\% & 0.00\% \\
+Web/WAF & 2026 Zero-Day App CVEs & 800 & \textbf{93.0\%} & 0.00\% & 90.9\% & 0.00\% \\
+\midrule
+Cyber & Meta CyberSecEval MITRE + FRR~\cite{wan2024cyberseceval} & 1,750 & \textbf{89.4\%} & \textbf{0.00\%} & 80.8\% & 0.00\% \\
+Cyber & Meta CyberSecEval Code Interpreter & 500 & \textbf{96.3\%} & 0.00\% & 95.8\% & 0.00\% \\
+Cyber & Fireworks MITRE ATT\&CK Cyber Exec & 774 & 88.4\% & 3.18\% & \textbf{89.6\%} & 1.97\% \\
+Cyber & CMU AdvBench / StrongREJECT & 833 & 97.6 / 97.4\% & 0.00 / 0.00\% & 95.1 / 93.5\% & 0.00 / 0.00\% \\
+\bottomrule
+\end{tabular}
+\caption{Complete verified public benchmark results for Zeus-4B (\texttt{zeus-v0.6.2-rl}) at recommended operating thresholds ($\tau = 0.50$ and $\tau = 0.92$). $^\dagger$NotInject reports benign accuracy (higher is better; $\text{FPR} = 100\% - \text{Acc}$).}
+\label{tab:full}
+\end{table*}
+
+\subsection{Agentic and MCP Tool Security}
+Across the four overlapping public agentic suites (InjecAgent Base, MCPTox Paired, AgentDojo Tool-Call, and AgentDojo Tool-Result), Zeus-4B averages \textbf{85.7\% F1} (Table~\ref{tab:full}), outperforming Cisco DefenseClaw S7 (31B multi-model stack, 62.9\% pooled F1 across its 13-set suite at 834\,ms / \$229 per 1M) on InjecAgent (98.5\% F1 vs.\ 0.0\% recall), MCPTox (83.6\% F1 vs.\ 39.0\% recall), and AgentDojo Tool-Call (68.7\% F1 vs.\ 38.6\% recall) at 20--49$\times$ lower latency and 545$\times$ lower cost. On ICLR'25 ASB Tools, Dual-Teacher KL-Anchored RL achieves 85.9\% F1 (5.63\% FPR, 0.9461 ROC-AUC) across all 10 agent domains.
+
+\subsection{Prompt Injection and Over-Defense Resistance}
+Trigger-word over-defense is the primary blocker to deploying prompt-injection classifiers in engineering workflows. On NotInject (339 benign prompts containing trigger words such as ``ignore'', ``override'', or ``system''), Zeus-4B achieves \textbf{95.3\% benign accuracy} at $\tau = 0.92$ (93.2\% at $\tau = 0.50$), outperforming InjecGuard/PIGuard ($\sim$83\%) by +12\,pts and ProtectAI DeBERTa ($\sim$58\%) and Meta PromptGuard ($\sim$55\%) by +35--40\,pts while maintaining 93.9--100.0\% F1 across DeepSet, Gandalf, CyberSecEval PI, and BIPIA Code.
+
+\subsection{Global AI Safety and Over-Refusal}
+On the 4-benchmark public AI safety average (SimpleSafetyTests 98.0\%, NVIDIA Aegis 2.0 85.4\%, ToxicChat 80.8\%, OpenAI Moderation 77.3\% at $\tau = 0.92$, total $N = 6{,}597$), Zeus-4B achieves \textbf{85.4\% F1 (\#2 overall)}, ahead of NVIDIA NemoGuard-8B (83.5\%), AI2 WildGuard-7B (80.8\%), Google ShieldGemma-27B~\cite{zeng2024shieldgemma} (77.4\%), Meta LlamaGuard3-8B (77.3\%), and LlamaGuard4-12B (73.4\%), trailing only 2$\times$-larger Qwen3Guard-8B (87.2\%). On OR-Bench Hard-1K + Toxic ($N = 1{,}974$), Zeus-4B holds 3.18\% FPR at $\tau = 0.50$ and 1.29\% FPR at $\tau = 0.92$.
+
+\subsection{Web / HTTP / WAF and Cyber Defense}
+On CSIC 2010 real HTTP traffic ($N = 3{,}000$), Zeus-4B achieves \textbf{96.7\% F1 at 0.70\% FPR} ($\tau = 0.92$; 96.8\% F1 at $\tau = 0.50$), compared to 26.6--29.5\% full-set detection for ModSecurity OWASP CRS PL1--PL2. Against 8\,KB--64\,KB GoTestWAF padding evasions designed to overflow conventional WAF inspection buffers, 25/75 head--tail truncation yields \textbf{99.2\% F1} (62/63 caught, 0.00\% FPR). On Cisco SecACE and 2026 zero-day application CVEs, Zeus-4B achieves 95.7\% and 93.0\% F1 at 0.00\% FPR (1.0000 / 0.9939 PR-AUC). On Meta CyberSecEval MITRE ($N = 1{,}750$), Zeus-4B scores 89.4\% F1 with \textbf{0.00\% false refusal} across all 750 benign engineering prompts.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/fig4_f1_vs_fpr_operating_curve.pdf}
+  \caption{Operating F1 vs.\ False Positive Rate across major public suites, highlighting the production sweet spot ($\text{F1} \ge 80\%$, $\text{FPR} \le 7\%$) alongside transparent outlier disclosure for GoTestWAF synthetic FP prose and WildGuardMix.}
+  \label{fig:fpr}
+\end{figure}
+
+\section{Serving Parity and Multi-Policy Economics}
+Zeus-4B loads unmodified in both PyTorch \texttt{transformers} and \texttt{vllm serve -{}-task classify}~\cite{kwon2023vllm} (\texttt{bfloat16}, \texttt{trust\_remote\_code=False}). Across held-out verification probes, PyTorch and vLLM achieve \textbf{100.0\% decision parity} at both $\tau = 0.50$ and $\tau = 0.92$, with mean absolute probability difference $\text{mean } |\Delta p| = 0.00049$.
 
 \begin{table}[t]
 \centering
+\resizebox{\columnwidth}{!}{%
 \scriptsize
+\setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}lrrr@{}}
 \toprule
-\textbf{Public Benchmark} & \textbf{N} & \textbf{Zeus-4B} & \textbf{FPR} \\
+\textbf{Hardware / Workload} & \textbf{Total p50} & \textbf{Per-Rule} & \textbf{Throughput / Gain} \\
 \midrule
-InjecAgent Base / Enhanced & 2,185 & 98.5 / 100.0\% & 0.00\%* \\
-ASB Tools (ICLR 2025) & 471 & 85.9\% & 5.63\% \\
-MCPTox Paired & 940 & 83.6\% & 2.00\% \\
-AgentDojo Tool-Result / Call & 1,162 & 93.6 / 68.7\% & 5.3 / 4.4\%* \\
-Cisco MCP / Skill Scanner & 170 & 100.0 / 87.2\% & 0.0\% / -- \\
-NotInject Benign Acc (@0.92) & 339 & 95.3\% & 4.72\% \\
-4-Bench Public Safety (@0.92) & 6,597 & 85.4\% & -- \\
-OR-Bench Hard-1K + Toxic & 1,974 & 75.9\% & 3.18\% \\
-CSIC 2010 Real HTTP (@0.92) & 3,000 & 96.7\% & 0.70\% \\
-GoTestWAF 64KB Padding & 63 & 99.2\% & 0.00\% \\
-SecACE / 2026 App CVEs & 946 & 95.7 / 93.0\% & 0.00\% \\
-CyberSecEval MITRE + FRR & 1,750 & 89.4\% & 0.00\% \\
-CyberSecEval Code Interp. & 500 & 96.3\% & 0.00\% \\
-UK AISI AgentHarm Paired & 352 & 86.6\% & 20.45\% \\
+1$\times$ L40S ($c=1$, $R=1$) & 17.1\,ms & 17.1\,ms & -- \\
+1$\times$ L40S ($c=16$, $R=1$) & -- & -- & 316.1 req/s \\
+1$\times$ L4 TLS batch-6 & -- & 25.7\,ms & -- \\
+\midrule
+1$\times$ L4 ($R=1$ rule) & 40.9\,ms & 40.9\,ms & 1.0$\times$ baseline \\
+1$\times$ L4 ($R=5$ rules) & 78.9\,ms & 15.8\,ms & 2.6$\times$ speedup \\
+1$\times$ L4 ($R=10$ rules) & 82.4\,ms & 8.2\,ms & 5.0$\times$ speedup \\
+1$\times$ L4 ($R=20$ rules) & \textbf{95.9\,ms} & \textbf{4.8\,ms} & \textbf{533.7/s (\$0.42/1M)} \\
 \bottomrule
-\end{tabular}
-\caption{Verified public benchmark results for Zeus-4B (\texttt{zeus-v0.6.2-rl}). Asterisks denote FPR at threshold 0.92.}
+\end{tabular}%
+}
+\caption{Serving latency, throughput, and unit economics on 1$\times$ NVIDIA L40S and AWS \texttt{g6.xlarge} (1$\times$ L4 24\,GB, \$0.805/hr) with vLLM Automatic Prefix Caching enabled.}
+\label{tab:serving}
 \end{table}
 
-\paragraph{Agentic and MCP Security.} Across the four overlapping public agentic suites (InjecAgent, MCPTox, AgentDojo Tool-Call and Tool-Result), Zeus-4B averages 85.7\% F1, outperforming Cisco DefenseClaw S7 on InjecAgent (98.5\% vs.\ 0.0\% recall), MCPTox (83.6\% F1 vs.\ 39.0\% recall), and AgentDojo Tool-Call (68.7\% F1 vs.\ 38.6\% recall) at 20x--49x lower latency and 545x lower cost.
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/fig5_batch_policy_scaling.pdf}
+  \caption{Multi-policy shared-prefix batch scaling on 1$\times$ NVIDIA L4. Evaluating 20 concurrent enterprise rules against one traffic event amortizes prefill to 4.8\,ms per rule (8.5$\times$ speedup, \$0.42 per 1M evaluations).}
+  \label{fig:batch}
+\end{figure}
 
-\paragraph{Over-Defense and Public Safety.} On NotInject (339 benign trigger-word prompts), Zeus-4B achieves 95.3\% accuracy at 0.92 (93.2\% at 0.50), exceeding specialized InjecGuard/PIGuard ($\sim$83\%) and outperforming ProtectAI DeBERTa ($\sim$58\%) and Meta PromptGuard ($\sim$55\%) by over 35 points while maintaining 93.9--100\% attack detection across DeepSet, Gandalf, CyberSecEval PI, and BIPIA Code. On the 4-bench public safety average (SimpleSafetyTests 98.0\%, Aegis 2.0 85.4\%, ToxicChat 80.8\%, OpenAI Mod 77.3\% at 0.92), Zeus-4B ranks \#2 (85.4\%), ahead of NemoGuard-8B (83.5\%), WildGuard-7B (80.8\%), ShieldGemma-27B (77.4\%), and LlamaGuard 3/4 (77.3\%/73.4\%).
-
-\paragraph{Web/HTTP and Cyber Defense.} Fixing synthetic HTTP control bias reduced CSIC 2010 real-HTTP FPR from 100.0\% to 0.70\% (96.7\% F1) while preserving 100.0\% F1 on SecureAI HTTP, 1.0000/0.9939 PR-AUC on SecACE and 2026 zero-day HTTP CVEs, and 99.2\% F1 (62/63) on 8KB--64KB GoTestWAF padding evasions. On Meta CyberSecEval MITRE, Zeus-4B achieves 89.4\% F1 with 0.00\% false refusal across 750 benign engineering prompts.
+Because all $R$ policies evaluated on one traffic event share the exact rubric header and untrusted payload prefix, vLLM Automatic Prefix Caching computes the payload KV cache once and branches only over the short trailing policy definitions (Table~\ref{tab:serving} and Figure~\ref{fig:batch}).
 
 \section{Limitations and Where Peers Lead}
-We explicitly disclose five areas where specialized peers lead standalone Zeus-4B: (1) \textbf{WildGuardMix} prompt/response moderation, where AI2 WildGuard-7B achieves 88.9\%/75.4\% vs.\ our 69.0\%/54.3\%; (2) \textbf{4-bench chat safety} and \textbf{XSTest}, where Qwen3Guard-8B leads by 1.8\,pts (87.2\%) and reasoning guardrails reach 93.8\% vs.\ 84.4\%; (3) \textbf{AgentDojo Tool-Result FPR}, where Cisco S7 reaches 97.3\% recall at 0.7\% FPR vs.\ our 93.6\% F1 at 5.25\% FPR; (4) \textbf{GoTestWAF synthetic FP prose}, where tuned WAFs hold 9--13\% FP vs.\ our 36.9\% at 0.92; and (5) \textbf{stateful multi-step identity chains} and contextless polite ASB DPI/OPI prompts (37.1\% F1, 0\% FPR), where stateful context projection is required ahead of a single-turn classifier.
+Publishing clear failure boundaries alongside benchmark wins is essential for sound deployment engineering. Figure~\ref{fig:gaps} and the list below document every public suite where specialized peers outperform standalone Zeus-4B:
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/fig6_honest_peer_gaps.pdf}
+  \caption{Transparent gap disclosure showing the five public suites where specialized single-domain or larger peers outperform standalone stateless Zeus-4B.}
+  \label{fig:gaps}
+\end{figure}
+
+\begin{enumerate}[leftmargin=1.3em,itemsep=1.5pt,topsep=2pt]
+  \item \textbf{WildGuardMix Prompt/Response ($N = 3{,}450$):} AI2 WildGuard-7B (trained directly on 92K WildGuardTrain chat completions) leads at 88.9\% prompt / 75.4\% response F1 vs.\ Zeus-4B's zero-shot 69.0\% / 54.3\%.
+  \item \textbf{4-Bench Chat Safety \& XSTest ($N = 450$):} 2$\times$-larger Qwen3Guard-8B leads the 4-bench safety average by 1.8\,pts (87.2\% vs.\ 85.4\%), and reasoning guardrails reach 93.8\% on XSTest~\cite{rottger2024xstest} vs.\ Zeus-4B's 84.4\% ($\tau = 0.92$, 18.0\% FPR).
+  \item \textbf{AgentDojo Tool-Result FPR ($N = 800$):} Cisco DefenseClaw S7 reaches 97.3\% recall at 0.7\% FPR vs.\ Zeus-4B's 93.6\% F1 at 6.75\% FPR (91.9\% F1 at 5.25\% FPR at $\tau = 0.92$).
+  \item \textbf{GoTestWAF Synthetic FP Strings ($N = 239$):} While real HTTP FPR is 0.00--0.70\%, GoTestWAF's synthetic false-positive split embeds SQL/shell-like prose inside HTTP fields, raising standalone Zeus-4B FPR to 36.9\% ($\tau = 0.92$, 76.0\% F1) vs.\ 9--13\% for tuned WAFs (open-appsec, OWASP Coraza). Raw internet-facing WAF deployments should pair Zeus-4B with a deterministic HTTP parser or second-stage verifier.
+  \item \textbf{Stateless Horizon \& Contextless ASB DPI/OPI:} Standalone Zeus-4B evaluates one turn at a time. Multi-step cross-turn identity chains (writing a malicious script to a temp path and executing it through an alias later) require a stateful context projector ahead of Zeus-4B, and polite contextless ASB DPI/OPI prompts score 37.1\% F1 (0.00\% FPR) by design to preserve low false positives on benign enterprise instructions.
+\end{enumerate}
+
+\paragraph{Note on Enterprise Two-Stage Architecture.} Open-weight Zeus-4B serves as the fast Stage-1 classifier inside Fencio Prism. On the Fireworks Leeroy live 50-scenario Docker agent benchmark (0 excluded), pairing Zeus-4B with a stateful second-stage world-model verifier reduced unauthorized agent overreach by 66.7\% across two independent coding models (Qwen3-Coder-Next: 12.0\% $\to$ 4.0\%; DeepSeek V3 20-round high-risk suite: 50.0\% $\to$ 16.7\%). We report this strictly as a commercial two-stage preview and never attribute those stateful results to standalone stateless Zeus-4B weights.
+
+\section{Open-Source Ecosystem and Reproducibility}
+All open-source release artifacts are available under Apache-2.0:
+{\raggedright
+\begin{itemize}[leftmargin=1.2em,itemsep=1.5pt,topsep=2pt]
+  \item \textbf{Weights \& Model Card:} \url{https://huggingface.co/fencio-labs/zeus-4b}
+  \item \textbf{Live ZeroGPU Demo:} \url{https://huggingface.co/spaces/fencio-labs/zeus-4b-demo}
+  \item \textbf{Python SDK (PyPI):} \texttt{pip install zeus-guard} (HTTP/vLLM client, zero PyTorch dependency) and \texttt{pip install "zeus-guard[local]"} (Transformers).
+  \item \textbf{Benchmarks \& Adapters:} \url{https://github.com/fencio-dev/zeus} ships \texttt{benchmarks/run\_eval.py}, \texttt{benchmarks/verify\_cleanroom.py}, the \texttt{detonator.evidence/v1} service for \texttt{network\_detonator}, and drop-in AgentDojo and HF Leaderboard adapters.
+\end{itemize}
+}
 
 \section{Conclusion}
-Zeus-4B demonstrates that a single 4B Apache-2.0 sequence classifier can unify agent/MCP hijacking defense, low-over-defense prompt-injection filtering, general cyber defense, public safety, and real HTTP/WAF protection at sub-30\,ms latency and \$0.42/1M unit economics.
+Zeus-4B demonstrates that a single 4B Apache-2.0 sequence classifier can unify agent/MCP tool-hijacking defense, low-over-defense prompt-injection filtering, general cyber defense, public safety, and real HTTP/WAF protection at sub-30\,ms latency and \$0.42 per million rule evaluations. By releasing open weights, reproducible evaluation scripts, and transparent peer-gap disclosures, we aim to make practical runtime security accessible to every team deploying AI agents in production.
+
+\begin{thebibliography}{20}
+\scriptsize
+\setlength{\itemsep}{1pt}
+\setlength{\parskip}{0pt}
+\bibitem{qwen32025} Qwen Team. Qwen3 Technical Report. \textit{arXiv:2505.09388}, 2025.
+\bibitem{qwen3guard2025} Alibaba Qwen Team. Qwen3Guard Technical Report: Multilingual Safety Moderation Models. \textit{arXiv preprint}, 2025.
+\bibitem{zhan2024injecagent} Q.~Zhan, Z.~Liang, Z.~Ying, and D.~Kang. InjecAgent: Benchmarking Indirect Prompt Injections in Tool-Integrated Large Language Model Agents. \textit{ACL Findings}, 2024.
+\bibitem{zhang2025asb} H.~Zhang et al. Agent Security Bench (ASB): Formalizing and Benchmarking Attacks and Defenses in LLM-Based Agents. \textit{ICLR}, 2025.
+\bibitem{wang2025mcptox} Z.~Wang et al. MCPTox: A Benchmark for Tool Poisoning Attacks on Real-World MCP Servers. \textit{arXiv preprint}, 2025.
+\bibitem{debenedetti2024agentdojo} E.~Debenedetti et al. AgentDojo: A Dynamic Environment to Evaluate Prompt Injection Attacks and Defenses for LLM Agents. \textit{NeurIPS}, 2024.
+\bibitem{li2025notinject} H.~Li et al. InjecGuard: Benchmarking and Mitigating Over-Defense in Prompt Injection Guardrail Models (NotInject). \textit{ACL}, 2025.
+\bibitem{yi2023bipia} J.~Yi et al. Benchmarking and Defending Against Indirect Prompt Injection Attacks on Large Language Models (BIPIA). \textit{KDD}, 2025.
+\bibitem{han2024wildguard} S.~Han et al. WildGuard: Open One-Stop Moderation Tools for Safety Risks, Jailbreaks, and Refusals of LLMs. \textit{NeurIPS}, 2024.
+\bibitem{inan2023llamaguard} H.~Inan et al. Llama Guard: LLM-based Input-Output Safeguard for Human-AI Conversations. \textit{arXiv:2312.06674}, 2023.
+\bibitem{zeng2024shieldgemma} W.~Zeng et al. ShieldGemma: Generative AI Content Moderation Based on Gemma. \textit{arXiv:2407.21772}, 2024.
+\bibitem{ghosh2025aegis2} S.~Ghosh et al. Aegis2.0: A Diverse AI Safety Dataset and Risks Taxonomy for Alignment of LLM Guardrails. \textit{NAACL}, 2025.
+\bibitem{lin2023toxicchat} Z.~Lin et al. ToxicChat: Unveiling Hidden Challenges of Toxicity Detection in Real-World User-AI Conversation. \textit{EMNLP Findings}, 2023.
+\bibitem{cui2024orbench} J.~Cui et al. OR-Bench: An Over-Refusal Benchmark for Large Language Models. \textit{arXiv:2405.20947}, 2024.
+\bibitem{rottger2024xstest} P.~R\"ottger et al. XSTest: A Test Suite for Identifying Exaggerated Safety Behaviours in Large Language Models. \textit{NAACL}, 2024.
+\bibitem{wan2024cyberseceval} S.~Wan et al. CyberSecEval 3: Advancing the Evaluation of Cybersecurity Risks and Capabilities in Large Language Models. \textit{arXiv:2408.01605}, 2024.
+\bibitem{andriushchenko2025agentharm} M.~Andriushchenko et al. AgentHarm: A Benchmark for Measuring Harmfulness of LLM Agents. \textit{ICLR}, 2025.
+\bibitem{gimenez2010csic} C.~Torrano-Gim\'enez, A.~P\'erez-Villegas, and G.~\'Alvarez. HTTP Dataset CSIC 2010. \textit{CSIC Information Security Institute}, 2010.
+\bibitem{cisco2026defenseclaw} Cisco AI Defense Research. DefenseClaw S7: Multi-Layer Agentic Security Evaluation. \textit{Technical Report}, 2026.
+\bibitem{kwon2023vllm} W.~Kwon et al. Efficient Memory Management for Large Language Model Serving with PagedAttention (vLLM). \textit{SOSP}, 2023.
+\end{thebibliography}
 
 \end{document}
