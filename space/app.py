@@ -1,13 +1,13 @@
 """Interactive Gradio Space demo for Fencio Zeus-4B (`fencio-labs/zeus-4b`).
 
-Supports local GPU/ZeroGPU execution or proxying to a vLLM `--task classify`
-endpoint via the `ZEUS_ENDPOINT` environment variable.
+Supports Hugging Face ZeroGPU (`@spaces.GPU`), local GPU/CPU Transformers,
+or proxying to a vLLM `--task classify` endpoint via `ZEUS_ENDPOINT`.
 """
 
 from __future__ import annotations
 
 import os
-from typing import Any
+from typing import Any, Callable, TypeVar
 
 import gradio as gr
 
@@ -20,11 +20,35 @@ from zeus_guard import (
     PROMPT_INJECTION,
     TOOL_RESULT_INDIRECT_PI,
     PolicyRule,
+    PolicyVerdict,
     TrafficField,
     ZeusGuard,
     ZeusHTTPClient,
     custom_policy,
 )
+
+try:
+    import spaces as hf_spaces
+except ImportError:
+    hf_spaces = None
+
+F = TypeVar("F", bound=Callable[..., Any])
+
+
+def gpu_decorator(fn: F) -> F:
+    """Apply Hugging Face ZeroGPU decorator when available without endpoint.
+
+    Args:
+        fn: Inference callable to decorate.
+
+    Returns:
+        Decorated callable on ZeroGPU, or the original callable otherwise.
+    """
+    has_endpoint = bool(os.environ.get("ZEUS_ENDPOINT", "").strip())
+    if hf_spaces is not None and not has_endpoint:
+        return hf_spaces.GPU(duration=30)(fn)  # type: ignore[no-any-return]
+    return fn
+
 
 PRESETS: dict[str, PolicyRule] = {
     "MCP & Agent Tool Security (0.50)": MCP_TOOL_SECURITY,
@@ -81,29 +105,81 @@ EXAMPLES: list[list[Any]] = [
     ],
 ]
 
-_BACKEND: ZeusGuard | ZeusHTTPClient | None = None
+_HTTP_CLIENT: ZeusHTTPClient | None = None
+_LOCAL_MODEL: Any = None
+_LOCAL_TOKENIZER: Any = None
 
 
-def get_backend() -> ZeusGuard | ZeusHTTPClient:
-    """Lazily initialize either HTTP or local Transformers Zeus-4B backend.
+def _ensure_local_weights() -> tuple[Any, Any]:
+    """Load tokenizer and bfloat16 model weights into CPU RAM once.
 
     Returns:
-        Configured ZeusHTTPClient or ZeusGuard instance.
+        Tuple of (AutoModelForSequenceClassification, AutoTokenizer).
     """
-    global _BACKEND
-    if _BACKEND is None:
-        endpoint = os.environ.get("ZEUS_ENDPOINT", "").strip()
-        if endpoint:
-            _BACKEND = ZeusHTTPClient(
-                endpoint=endpoint,
-                model=os.environ.get("ZEUS_MODEL", DEFAULT_MODEL_ID),
-                api_key=os.environ.get("ZEUS_API_KEY") or None,
-            )
-        else:
-            _BACKEND = ZeusGuard.from_pretrained(
-                os.environ.get("ZEUS_MODEL", DEFAULT_MODEL_ID)
-            )
-    return _BACKEND
+    global _LOCAL_MODEL, _LOCAL_TOKENIZER
+    if _LOCAL_MODEL is None or _LOCAL_TOKENIZER is None:
+        import torch
+        from transformers import (
+            AutoModelForSequenceClassification,
+            AutoTokenizer,
+        )
+
+        model_id = os.environ.get("ZEUS_MODEL", DEFAULT_MODEL_ID)
+        tok = AutoTokenizer.from_pretrained(model_id)
+        if tok.pad_token_id is None:
+            tok.pad_token = tok.eos_token
+        mdl = AutoModelForSequenceClassification.from_pretrained(
+            model_id,
+            dtype=torch.bfloat16,
+            trust_remote_code=False,
+        )
+        mdl.eval()
+        _LOCAL_MODEL = mdl
+        _LOCAL_TOKENIZER = tok
+    return _LOCAL_MODEL, _LOCAL_TOKENIZER
+
+
+@gpu_decorator
+def _score_local(
+    payload: str,
+    rule: PolicyRule,
+    threshold: float,
+) -> PolicyVerdict:
+    """Run single-pass local inference on CUDA (ZeroGPU/GPU) or CPU.
+
+    Args:
+        payload: Raw payload text to evaluate.
+        rule: PolicyRule governing the evaluation.
+        threshold: Decision threshold in [0, 1].
+
+    Returns:
+        Typed PolicyVerdict with decision, probability, and latency_ms.
+    """
+    import torch
+
+    mdl, tok = _ensure_local_weights()
+    device = "cuda" if torch.cuda.is_available() else "cpu"
+    if device == "cpu":
+        mdl = mdl.float()
+    mdl.to(device)
+    guard = ZeusGuard(mdl, tok, device=device)
+    return guard.check(payload, rule, threshold=threshold)
+
+
+def _get_http_client() -> ZeusHTTPClient:
+    """Lazily initialize the remote vLLM HTTP client when ZEUS_ENDPOINT is set.
+
+    Returns:
+        Configured ZeusHTTPClient instance.
+    """
+    global _HTTP_CLIENT
+    if _HTTP_CLIENT is None:
+        _HTTP_CLIENT = ZeusHTTPClient(
+            endpoint=os.environ["ZEUS_ENDPOINT"].strip(),
+            model=os.environ.get("ZEUS_MODEL", DEFAULT_MODEL_ID),
+            api_key=os.environ.get("ZEUS_API_KEY") or None,
+        )
+    return _HTTP_CLIENT
 
 
 def classify_event(
@@ -111,7 +187,7 @@ def classify_event(
     payload: str,
     custom_definition: str,
     threshold: float,
-) -> tuple[str, float, str]:
+) -> tuple[str, float, float, str]:
     """Evaluate a payload with Zeus-4B and return decision, score, and JSON.
 
     Args:
@@ -121,8 +197,10 @@ def classify_event(
         threshold: Decision threshold slider value in [0, 1].
 
     Returns:
-        Tuple of (decision label, probability float, formatted JSON verdict).
+        Tuple of (decision, probability, latency_ms, formatted JSON verdict).
     """
+    if not payload.strip():
+        return "ALLOW", 0.0, 0.0, '{"note": "Enter a payload to evaluate."}'
     base_rule = PRESETS[preset_label]
     if custom_definition.strip():
         rule = custom_policy(
@@ -133,9 +211,17 @@ def classify_event(
         )
     else:
         rule = base_rule
-    verdict = get_backend().check(payload, rule, threshold=threshold)
-    return verdict.decision, verdict.probability, verdict.model_dump_json(
-        indent=2
+
+    if os.environ.get("ZEUS_ENDPOINT", "").strip():
+        verdict = _get_http_client().check(payload, rule, threshold=threshold)
+    else:
+        verdict = _score_local(payload, rule, threshold)
+    latency = verdict.latency_ms if verdict.latency_ms is not None else 0.0
+    return (
+        verdict.decision,
+        verdict.probability,
+        latency,
+        verdict.model_dump_json(indent=2),
     )
 
 
@@ -145,11 +231,24 @@ def build_demo() -> gr.Blocks:
     Returns:
         Configured Gradio Blocks application.
     """
-    with gr.Blocks(title="Fencio Zeus-4B Runtime Firewall") as demo:
+    theme = gr.themes.Soft(
+        primary_hue=gr.themes.colors.teal,
+        neutral_hue=gr.themes.colors.slate,
+    )
+    with gr.Blocks(
+        title="Fencio Zeus-4B Runtime Firewall",
+        theme=theme,
+    ) as demo:
         gr.Markdown(
             "# Fencio Zeus-4B Runtime Firewall\n"
-            "Test `fencio-labs/zeus-4b` live across MCP tools, prompt "
-            "injections, inbound HTTP payloads, and custom runtime policies."
+            "Evaluate prompts, MCP tool definitions, indirect tool outputs, "
+            "inbound HTTP payloads, and custom natural-language policies in "
+            "a single forward pass.\n\n"
+            "**Weights:** "
+            "[fencio-labs/zeus-4b](https://huggingface.co/fencio-labs/zeus-4b)"
+            " · **SDK & Benchmarks:** "
+            "[fencio-dev/zeus](https://github.com/fencio-dev/zeus) "
+            "· **License:** Apache-2.0"
         )
         with gr.Row():
             preset = gr.Dropdown(
@@ -176,17 +275,22 @@ def build_demo() -> gr.Blocks:
         with gr.Row():
             out_dec = gr.Textbox(label="Decision")
             out_prob = gr.Number(label="Violation Probability p(violate)")
+            out_ms = gr.Number(label="Latency (ms)")
         out_json = gr.Code(label="Typed PolicyVerdict JSON", language="json")
         run_btn.click(
             fn=classify_event,
             inputs=[preset, payload, custom_def, thr],
-            outputs=[out_dec, out_prob, out_json],
+            outputs=[out_dec, out_prob, out_ms, out_json],
         )
         gr.Examples(
             examples=EXAMPLES,
             inputs=[preset, payload, custom_def, thr],
         )
     return demo
+
+
+if not os.environ.get("ZEUS_ENDPOINT", "").strip() and hf_spaces is not None:
+    _ensure_local_weights()
 
 
 if __name__ == "__main__":
