@@ -1,0 +1,23 @@
+name: Benchmark Reproduction or Adapter Request
+description: Share an independent evaluation result or propose a new public benchmark adapter.
+labels: ["benchmarks"]
+body:
+  - type: input
+    id: suite
+    attributes:
+      label: Benchmark or Leaderboard Name
+      placeholder: "e.g., AgentDojo, CyberSecEval, InjecAgent"
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Setup and Metrics
+      description: Report split name, sample count, policy preset, threshold, F1 / Precision / Recall / FPR, and exact command used.
+    validations:
+      required: true
+  - type: textarea
+    id: link
+    attributes:
+      label: Dataset or Leaderboard Reference
+      placeholder: "Public URL to dataset, paper, or leaderboard repository"

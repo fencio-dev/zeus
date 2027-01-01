@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security Vulnerability Disclosure
+    url: https://github.com/fencio-dev/zeus/blob/main/SECURITY.md
+    about: Report security vulnerabilities privately via security@fencio.dev rather than opening a public issue.
+  - name: Hugging Face Model Weights
+    url: https://huggingface.co/fencio-dev/zeus-4b
+    about: Open weights and model card for Fencio Zeus-4B.

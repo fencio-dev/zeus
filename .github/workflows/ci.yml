@@ -1,0 +1,34 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install package and dev dependencies
+        run: pip install -e ".[dev]"
+      - name: Lint (ruff)
+        run: ruff check zeus_guard benchmarks examples adapters space pytest
+      - name: Type-check zeus_guard (mypy --strict)
+        run: mypy --strict zeus_guard
+      - name: Run unit, house-rule, and SVG tests
+        run: pytest -q
+      - name: Secret and cloud-URI hygiene check
+        run: |
+          ! grep -rnE "s3://|arn:aws:|AKIA[0-9A-Z]{16}|i-[0-9a-f]{17}|BEGIN (RSA|OPENSSH|EC) PRIVATE KEY|hf_[A-Za-z0-9]{20,}|gh[po]_[A-Za-z0-9]{20,}" \
+            zeus_guard benchmarks examples adapters space README.md MODEL_CARD.md paper

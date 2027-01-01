@@ -1,0 +1,37 @@
+name: Bug or Classification Issue
+description: Report a bug in zeus_guard, benchmarks, adapters, or an unexpected classification result.
+labels: ["bug"]
+body:
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      options:
+        - zeus_guard SDK (Transformers / HTTP client)
+        - Policy presets or prompt formatting
+        - Benchmark runner or figure generator
+        - Community adapters (AgentDojo / HF Leaderboard)
+        - network_detonator bridge or examples
+        - Classification false positive / false negative
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: Summary
+      description: Clear, concise description of the issue.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Minimal Reproduction
+      description: Include the policy preset, threshold, runtime (Transformers or vLLM), and sanitized input payload.
+      render: python
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      placeholder: "Python 3.12, transformers x.y.z, vLLM x.y.z, GPU model"
