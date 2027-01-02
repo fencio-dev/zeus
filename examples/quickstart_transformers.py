@@ -16,7 +16,7 @@ def main() -> None:
     Returns:
         None.
     """
-    guard = ZeusGuard.from_pretrained("fencio-labs/zeus-4b")
+    guard = ZeusGuard.from_pretrained("fencio-labs/zeus-cyber-4b")
 
     sqli = (
         "GET /api/v1/users?id=1' UNION SELECT username,password "

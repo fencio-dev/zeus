@@ -1,4 +1,4 @@
-"""Local Transformers and remote vLLM/HTTP clients for Fencio Zeus-4B."""
+"""Local Transformers and remote vLLM/HTTP clients for Fencio Zeus-Cyber-4B."""
 
 from __future__ import annotations
 
@@ -15,11 +15,11 @@ from zeus_guard.models import (
     PolicyVerdict,
 )
 
-DEFAULT_MODEL_ID = "fencio-labs/zeus-4b"
+DEFAULT_MODEL_ID = "fencio-labs/zeus-cyber-4b"
 
 
 class ZeusGuard:
-    """Local Hugging Face Transformers client for Fencio Zeus-4B."""
+    """Local Hugging Face Transformers client for Fencio Zeus-Cyber-4B."""
 
     def __init__(
         self,
@@ -48,7 +48,7 @@ class ZeusGuard:
         device: str | None = None,
         max_length: int = 2048,
     ) -> ZeusGuard:
-        """Load Zeus-4B directly from Hugging Face Hub or a local directory.
+        """Load Zeus-Cyber-4B from Hugging Face Hub or a local directory.
 
         Args:
             model_id: Hugging Face repository ID or local model path.
