@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "zeus-guard"
-version = "0.6.2"
-description = "Fencio Zeus-4B runtime policy firewall SDK for AI agents, MCP tools, prompt injection, cyber defense, and inbound HTTP traffic."
+version = "0.7.2"
+description = "Fencio Zeus-Cyber-4B runtime policy firewall SDK for AI agents, MCP tools, prompt injection, cyber defense, and inbound HTTP traffic."
 readme = "README.md"
 license = "Apache-2.0"
 license-files = ["LICENSE", "NOTICE"]
@@ -41,8 +41,8 @@ Homepage = "https://fencio.dev"
 Repository = "https://github.com/fencio-dev/zeus"
 Issues = "https://github.com/fencio-dev/zeus/issues"
 Changelog = "https://github.com/fencio-dev/zeus/blob/main/CHANGELOG.md"
-"Model Weights" = "https://huggingface.co/fencio-labs/zeus-4b"
-"Live Demo" = "https://huggingface.co/spaces/fencio-labs/zeus-4b-demo"
+"Model Weights" = "https://huggingface.co/fencio-labs/zeus-cyber-4b"
+"Live Demo" = "https://huggingface.co/spaces/fencio-labs/zeus-cyber-4b-demo"
 
 [project.optional-dependencies]
 local = ["torch>=2.2", "transformers>=4.51.0", "safetensors>=0.4.5"]

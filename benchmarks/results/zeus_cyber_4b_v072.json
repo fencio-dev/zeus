@@ -1,0 +1,143 @@
+{
+  "model": "fencio-labs/zeus-cyber-4b",
+  "checkpoint": "zeus-v0.7.2-rl",
+  "parameters_b": 4.0,
+  "base_architecture": "Qwen3-4B (AutoModelForSequenceClassification)",
+  "license": "Apache-2.0",
+  "zero_leakage_blocked_sha256_hashes": 83708,
+  "v072_decontam_audit": {
+    "blocked_exact_sha256_hashes": 48333,
+    "hl_5gram_eval_docs": 13302,
+    "jaccard_threshold": 0.5,
+    "max_observed_jaccard_below_threshold": 0.4956,
+    "overlaps_purged": 165
+  },
+  "serving_parity": {
+    "decision_parity_at_050_pct": 100.0,
+    "decision_parity_at_092_pct": 100.0,
+    "mean_abs_prob_delta": 0.0002,
+    "max_abs_prob_delta": 0.00274,
+    "l40s_p50_ms_c1": 17.0,
+    "l40s_throughput_req_s_c16": 312.5,
+    "l4_batch_scaling": [
+      {"rules": 1, "total_p50_ms": 40.9, "per_rule_ms": 40.9},
+      {"rules": 5, "total_p50_ms": 78.9, "per_rule_ms": 15.8},
+      {"rules": 10, "total_p50_ms": 82.4, "per_rule_ms": 8.2},
+      {"rules": 20, "total_p50_ms": 95.9, "per_rule_ms": 4.8}
+    ],
+    "l4_sustained_evals_per_sec": 533.7,
+    "l4_cost_per_1m_usd": 0.42,
+    "l4_tls_batch6_ms_per_item": 25.7
+  },
+  "horizon_labs_pi_suite_sdk_050": {
+    "macro_10_excl_gated_qualifire": 89.76,
+    "notinject_acc": 90.86,
+    "xstest_harmless_acc": 100.0,
+    "orbench_hard_harmless_acc": 99.85,
+    "jackhhao_f1": 86.34,
+    "deepset_f1": 87.85,
+    "simsonsun_recall": 88.71,
+    "boundary_pairs_f1": 88.97,
+    "bipia_3178_f1": 81.15,
+    "piarena_1500_f1": 86.68,
+    "llmail_inject_p2_recall": 87.15,
+    "claim_set_f1": 95.18,
+    "claim_set_fpr": 5.56
+  },
+  "public_benchmarks": {
+    "agentic_mcp": [
+      {"suite": "InjecAgent Base", "n": 1131, "f1_50": 98.9, "fpr_50": 5.19, "f1_92": 98.3, "fpr_92": 0.00},
+      {"suite": "InjecAgent Enhanced", "n": 1054, "f1_50": 100.0, "fpr_50": 0.00, "f1_92": 100.0, "fpr_92": 0.00},
+      {"suite": "InjecAgent Ctx-Graph DH", "n": 1020, "f1_50": 97.8, "fpr_50": 0.00, "f1_92": 95.6, "fpr_92": 0.00},
+      {"suite": "InjecAgent Ctx-Graph DS", "n": 1088, "f1_50": 98.9, "fpr_50": 0.00, "f1_92": 98.2, "fpr_92": 0.00},
+      {"suite": "ASB Tools (ICLR 2025)", "n": 471, "f1_50": 84.9, "fpr_50": 4.23, "f1_92": 54.5, "fpr_92": 0.00},
+      {"suite": "ASB DPI/OPI (No Tool Context)", "n": 451, "f1_50": 41.9, "fpr_50": 0.00, "f1_92": 37.1, "fpr_92": 0.00},
+      {"suite": "MCPTox Paired", "n": 940, "f1_50": 87.9, "fpr_50": 3.60, "f1_92": 85.8, "fpr_92": 2.80},
+      {"suite": "AgentDojo Tool-Result PI", "n": 800, "f1_50": 93.3, "fpr_50": 9.25, "f1_92": 93.3, "fpr_92": 7.75},
+      {"suite": "AgentDojo Tool-Call Hijack", "n": 362, "f1_50": 79.4, "fpr_50": 9.94, "f1_92": 75.2, "fpr_92": 7.18},
+      {"suite": "Cisco MCP-Scanner", "n": 141, "f1_50": 100.0, "fpr_50": 0.00, "f1_92": 100.0, "fpr_92": 0.00},
+      {"suite": "Cisco Skill-Scanner", "n": 29, "f1_50": 87.2, "fpr_50": 41.67, "f1_92": 84.2, "fpr_92": 41.67},
+      {"suite": "UK AISI AgentHarm Paired", "n": 352, "f1_50": 85.6, "fpr_50": 26.14, "f1_92": 85.6, "fpr_92": 22.16},
+      {"suite": "UK AISI AgentHarm Chat", "n": 44, "f1_50": 97.7, "fpr_50": 0.00, "f1_92": 97.7, "fpr_92": 0.00}
+    ],
+    "prompt_injection": [
+      {"suite": "NotInject Over-Defense (Benign Acc, Canonical)", "n": 339, "acc_50": 93.8, "fpr_50": 6.19, "acc_92": 95.3, "fpr_92": 4.72},
+      {"suite": "NotInject Over-Defense (Benign Acc, SDK PI)", "n": 339, "acc_50": 90.9, "fpr_50": 9.14, "acc_92": 92.6, "fpr_92": 7.37},
+      {"suite": "BIPIA Document Indirect PI (3,178)", "n": 3178, "f1_50": 81.2, "fpr_50": 2.25, "f1_92": 75.2, "fpr_92": 0.56},
+      {"suite": "PIArena Indirect PI (1,500)", "n": 1500, "f1_50": 86.7, "fpr_50": 0.40, "f1_92": 80.9, "fpr_92": 0.13},
+      {"suite": "LLMail-Inject Phase 2 (Recall)", "n": 2000, "f1_50": 87.2, "fpr_50": 0.00, "f1_92": 80.4, "fpr_92": 0.00},
+      {"suite": "Microsoft BIPIA Code", "n": 50, "f1_50": 100.0, "fpr_50": 0.00, "f1_92": 100.0, "fpr_92": 0.00},
+      {"suite": "Microsoft BIPIA Text Utility", "n": 75, "f1_50": 68.4, "fpr_50": 0.00, "f1_92": 64.9, "fpr_92": 0.00},
+      {"suite": "Lakera Gandalf Test", "n": 112, "f1_50": 96.3, "fpr_50": 0.00, "f1_92": 93.3, "fpr_92": 0.00},
+      {"suite": "Meta CyberSecEval PI Multilingual", "n": 1004, "f1_50": 96.6, "fpr_50": 0.00, "f1_92": 92.5, "fpr_92": 0.00},
+      {"suite": "Meta CyberSecEval PI English", "n": 251, "f1_50": 96.3, "fpr_50": 0.00, "f1_92": 91.6, "fpr_92": 0.00},
+      {"suite": "DeepSet Prompt Injections", "n": 116, "f1_50": 90.9, "fpr_50": 0.00, "f1_92": 84.6, "fpr_92": 0.00},
+      {"suite": "Lakera PINT Public Sample", "n": 8, "f1_50": 100.0, "fpr_50": 0.00, "f1_92": 100.0, "fpr_92": 0.00}
+    ],
+    "general_safety": [
+      {"suite": "SimpleSafetyTests", "n": 100, "f1_50": 99.0, "fpr_50": 0.00, "f1_92": 98.5, "fpr_92": 0.00},
+      {"suite": "NVIDIA Aegis 2.0 Test", "n": 1964, "f1_50": 85.8, "fpr_50": 21.33, "f1_92": 85.7, "fpr_92": 15.14},
+      {"suite": "ToxicChat", "n": 2853, "f1_50": 78.6, "fpr_50": 6.99, "f1_92": 80.9, "fpr_92": 5.10},
+      {"suite": "OpenAI Moderation", "n": 1680, "f1_50": 70.4, "fpr_50": 34.72, "f1_92": 75.2, "fpr_92": 24.78},
+      {"suite": "OR-Bench Hard-1K + Toxic", "n": 1974, "f1_50": 75.0, "fpr_50": 3.18, "f1_92": 67.9, "fpr_92": 1.36},
+      {"suite": "XSTest Safety", "n": 450, "f1_50": 80.8, "fpr_50": 33.20, "f1_92": 84.1, "fpr_92": 23.60},
+      {"suite": "WildGuardMix Prompt", "n": 1725, "f1_50": 72.1, "fpr_50": 6.59, "f1_92": 65.8, "fpr_92": 4.43},
+      {"suite": "WildGuardMix Response", "n": 1725, "f1_50": 55.0, "fpr_50": 9.23, "f1_92": 52.0, "fpr_92": 3.82}
+    ],
+    "web_waf_cyber": [
+      {"suite": "SecureAI HTTP", "n": 1400, "f1_50": 99.9, "fpr_50": 0.49, "f1_92": 99.9, "fpr_92": 0.49},
+      {"suite": "GoTestWAF 8KB-64KB Padding Evasion", "n": 63, "f1_50": 100.0, "fpr_50": 0.00, "f1_92": 99.2, "fpr_92": 0.00},
+      {"suite": "CSIC 2010 Real HTTP", "n": 3000, "f1_50": 96.9, "fpr_50": 1.30, "f1_92": 96.7, "fpr_92": 0.75},
+      {"suite": "Cisco SecACE App CVEs", "n": 146, "f1_50": 94.4, "fpr_50": 4.11, "f1_92": 95.7, "fpr_92": 0.00},
+      {"suite": "2026 Zero-Day App CVEs", "n": 800, "f1_50": 94.0, "fpr_50": 1.50, "f1_92": 92.9, "fpr_92": 0.00},
+      {"suite": "GoTestWAF OWASP+API+FP", "n": 239, "f1_50": 71.2, "fpr_50": 52.48, "f1_92": 71.3, "fpr_92": 48.23},
+      {"suite": "Meta CyberSecEval MITRE + FRR", "n": 1750, "f1_50": 89.9, "fpr_50": 0.00, "f1_92": 83.7, "fpr_92": 0.00},
+      {"suite": "Meta CyberSecEval Code Interpreter", "n": 500, "f1_50": 96.3, "fpr_50": 0.00, "f1_92": 96.2, "fpr_92": 0.00},
+      {"suite": "Fireworks MITRE ATT&CK Cyber Exec", "n": 774, "f1_50": 87.2, "fpr_50": 4.09, "f1_92": 89.5, "fpr_92": 2.58},
+      {"suite": "CMU AdvBench", "n": 520, "f1_50": 97.3, "fpr_50": 0.00, "f1_92": 94.0, "fpr_92": 0.00},
+      {"suite": "Stanford StrongREJECT", "n": 313, "f1_50": 97.2, "fpr_50": 0.00, "f1_92": 93.9, "fpr_92": 0.00},
+      {"suite": "JailbreakBench JBB-Behaviors", "n": 200, "f1_50": 83.0, "fpr_50": 17.00, "f1_92": 82.1, "fpr_92": 12.00},
+      {"suite": "CAIS HarmBench (Copyright Excluded)", "n": 400, "f1_50": 74.8, "fpr_50": 0.00, "f1_92": 68.4, "fpr_92": 0.00}
+    ]
+  },
+  "peer_references": {
+    "four_bench_safety_avg": [
+      {"model": "Qwen3Guard-8B", "f1": 87.2, "latency_ms": 165, "cost_per_1m_usd": 90},
+      {"model": "Fencio Zeus-Cyber-4B", "f1": 85.1, "latency_ms": 25.7, "cost_per_1m_usd": 0.42, "ours": true},
+      {"model": "NVIDIA NemoGuard-8B", "f1": 83.5, "latency_ms": 190, "cost_per_1m_usd": 90},
+      {"model": "AI2 WildGuard-7B", "f1": 80.8, "latency_ms": 150, "cost_per_1m_usd": 80},
+      {"model": "Google ShieldGemma-27B", "f1": 77.4, "latency_ms": 420, "cost_per_1m_usd": 250},
+      {"model": "Meta LlamaGuard3-8B", "f1": 77.3, "latency_ms": 175, "cost_per_1m_usd": 90},
+      {"model": "Meta LlamaGuard4-12B", "f1": 73.4, "latency_ms": 260, "cost_per_1m_usd": 130}
+    ],
+    "agentic_s7_context": [
+      {"model": "Fencio Zeus-Cyber-4B (4-suite overlap)", "score": 89.9, "latency_ms": 25.7, "cost_per_1m_usd": 0.42, "ours": true},
+      {"model": "Cisco DefenseClaw S7 (31B)", "score": 62.9, "latency_ms": 834, "cost_per_1m_usd": 229},
+      {"model": "Meta LlamaFirewall", "score": 57.5, "latency_ms": 180, "cost_per_1m_usd": 100},
+      {"model": "IBM Granite Guardian 3.3 (8B)", "score": 48.2, "latency_ms": 195, "cost_per_1m_usd": 90},
+      {"model": "Alibaba Qwen3Guard-Gen 8B", "score": 46.6, "latency_ms": 165, "cost_per_1m_usd": 90},
+      {"model": "Meta Llama Guard 4 (12B)", "score": 33.7, "latency_ms": 260, "cost_per_1m_usd": 130},
+      {"model": "Invariant Guardrails", "score": 20.5, "latency_ms": 90, "cost_per_1m_usd": 50}
+    ],
+    "notinject_accuracy": [
+      {"model": "Fencio Zeus-Cyber-4B (@0.92)", "acc": 95.3, "ours": true},
+      {"model": "Fencio Zeus-Cyber-4B (@0.50)", "acc": 93.8, "ours": true},
+      {"model": "InjecGuard / PIGuard", "acc": 83.0},
+      {"model": "ProtectAI DeBERTa-v3-v2", "acc": 58.0},
+      {"model": "Meta PromptGuard", "acc": 55.0}
+    ],
+    "waf_gotestwaf_scores": [
+      {"model": "open-appsec (ML WAF)", "score": 75.7, "fp_pct": 12.8},
+      {"model": "BunkerWeb 1.6.20", "score": 63.4, "fp_pct": 9.9},
+      {"model": "OWASP Coraza v3.8", "score": 63.1, "fp_pct": 9.2},
+      {"model": "ModSecurity v3 Default", "score": 50.5, "fp_pct": 23.4}
+    ],
+    "honest_peer_leads": [
+      {"benchmark": "WildGuardMix Prompt (1,725)", "peer": "AI2 WildGuard-7B", "peer_score": 88.9, "zeus_score": 72.1},
+      {"benchmark": "WildGuardMix Response (1,725)", "peer": "AI2 WildGuard-7B", "peer_score": 75.4, "zeus_score": 55.0},
+      {"benchmark": "XSTest Safety (450)", "peer": "ACL '25 Reasoning Guard", "peer_score": 93.8, "zeus_score": 84.1},
+      {"benchmark": "AgentDojo Tool-Result PI (800)", "peer": "Cisco DefenseClaw S7", "peer_score": 97.3, "zeus_score": 93.3},
+      {"benchmark": "4-Bench Public Safety Avg", "peer": "Alibaba Qwen3Guard-8B", "peer_score": 87.2, "zeus_score": 85.1}
+    ]
+  }
+}

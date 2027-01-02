@@ -7,7 +7,7 @@ vLLM ``--task classify`` endpoint.
 
 Examples:
     python3 benchmarks/verify_cleanroom.py --endpoint http://127.0.0.1:8000
-    python3 benchmarks/verify_cleanroom.py --model fencio-labs/zeus-4b
+    python3 benchmarks/verify_cleanroom.py --model fencio-labs/zeus-cyber-4b
 """
 
 from __future__ import annotations

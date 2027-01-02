@@ -1,7 +1,8 @@
-"""Interactive Gradio Space demo for Fencio Zeus-4B (`fencio-labs/zeus-4b`).
+"""Interactive Gradio Space demo for Fencio Zeus-Cyber-4B.
 
-Supports Hugging Face ZeroGPU (`@spaces.GPU`), local GPU/CPU Transformers,
-or proxying to a vLLM `--task classify` endpoint via `ZEUS_ENDPOINT`.
+Model weights: `fencio-labs/zeus-cyber-4b`. Supports Hugging Face ZeroGPU
+(`@spaces.GPU`), local GPU/CPU Transformers, or proxying to a vLLM
+`--task classify` endpoint via `ZEUS_ENDPOINT`.
 """
 
 from __future__ import annotations
@@ -236,16 +237,17 @@ def build_demo() -> gr.Blocks:
         neutral_hue=gr.themes.colors.slate,
     )
     with gr.Blocks(
-        title="Fencio Zeus-4B Runtime Firewall",
+        title="Fencio Zeus-Cyber-4B Runtime Firewall",
         theme=theme,
     ) as demo:
         gr.Markdown(
-            "# Fencio Zeus-4B Runtime Firewall\n"
+            "# Fencio Zeus-Cyber-4B Runtime Firewall\n"
             "Evaluate prompts, MCP tool definitions, indirect tool outputs, "
             "inbound HTTP payloads, and custom natural-language policies in "
             "a single forward pass.\n\n"
             "**Weights:** "
-            "[fencio-labs/zeus-4b](https://huggingface.co/fencio-labs/zeus-4b)"
+            "[fencio-labs/zeus-cyber-4b]"
+            "(https://huggingface.co/fencio-labs/zeus-cyber-4b)"
             " · **SDK & Benchmarks:** "
             "[fencio-dev/zeus](https://github.com/fencio-dev/zeus) "
             "· **License:** Apache-2.0"

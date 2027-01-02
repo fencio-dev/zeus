@@ -19,7 +19,7 @@ from typing import Any
 from pydantic import BaseModel
 
 ROOT = Path(__file__).resolve().parents[1]
-DATA_PATH = ROOT / "benchmarks" / "results" / "zeus_4b_v062.json"
+DATA_PATH = ROOT / "benchmarks" / "results" / "zeus_cyber_4b_v072.json"
 LOGO_PATH = ROOT / "assets" / "logos" / "fencio-logo-outline.png"
 
 
@@ -223,7 +223,7 @@ def fig1_efficiency_frontier(data: dict[str, Any], t: ThemeTokens) -> str:
             95.0,
             [20, 40, 60, 80, 95],
             [
-                ("Zeus-4B ($0.42)", 25.7, 85.7, True, 10, 4, "start"),
+                ("Zeus-Cyber-4B ($0.42)", 25.7, 89.9, True, 10, 4, "start"),
                 ("Cisco S7 ($229)", 834.0, 62.9, False, -10, 4, "end"),
                 ("LlamaFirewall", 180.0, 57.5, False, 8, 4, "start"),
                 ("Granite 8B", 195.0, 48.2, False, 8, -6, "start"),
@@ -239,7 +239,7 @@ def fig1_efficiency_frontier(data: dict[str, Any], t: ThemeTokens) -> str:
             90.0,
             [70, 75, 80, 85, 90],
             [
-                ("Zeus-4B ($0.42)", 25.7, 85.4, True, 10, 12, "start"),
+                ("Zeus-Cyber-4B ($0.42)", 25.7, 85.1, True, 10, 12, "start"),
                 ("Qwen3Guard-8B ($90)", 165.0, 87.2, False, 8, -4, "start"),
                 ("NemoGuard-8B", 190.0, 83.5, False, 8, 4, "start"),
                 ("WildGuard-7B", 150.0, 80.8, False, -8, 14, "end"),
@@ -368,9 +368,9 @@ def fig1_efficiency_frontier(data: dict[str, Any], t: ThemeTokens) -> str:
         H,
         "FIGURE 1 · EFFICIENCY FRONTIER",
         "Benchmark Accuracy vs. Median Latency and Cost per 1M Evaluations",
-        "Top-left is optimal. Zeus-4B (25.7 ms prod L4, 17.1 ms L40S, "
+        "Top-left is optimal. Zeus-Cyber-4B (25.7 ms prod L4, 17.0 ms L40S, "
         "$0.42/1M) occupies the Pareto frontier in both arenas.",
-        "Zeus-4B v0.6.2 (83,708 zero-leakage hashes); Cisco DefenseClaw S7; "
+        "Zeus-Cyber-4B v0.7.2 (83,708 zero-leakage hashes); Cisco S7; "
         "published 7B-27B guardrail latency medians.",
         "".join(parts),
         t,
@@ -401,13 +401,13 @@ def fig2_six_axis_radar(data: dict[str, Any], t: ThemeTokens) -> str:
     ]
     series = [
         (
-            "Fencio Zeus-4B (4B · 25ms)",
+            "Fencio Zeus-Cyber-4B (4B · 25ms)",
             "Full perimeter: 85-97% across all 6 axes",
             t.brand,
             0.22,
             2.8,
             "",
-            [85.7, 95.3, 96.8, 89.4, 85.4, 96.0],
+            [89.9, 95.3, 96.9, 89.9, 85.1, 96.0],
         ),
         (
             "Cisco DefenseClaw S7 (31B · 834ms)",
@@ -534,8 +534,8 @@ def fig2_six_axis_radar(data: dict[str, Any], t: ThemeTokens) -> str:
         H,
         "FIGURE 2 · MULTI-SURFACE COVERAGE",
         "Six-Axis Enterprise Security Perimeter Comparison",
-        "Specialized models peak on 1-2 axes. Zeus-4B is the only sub-30 ms "
-        "model covering Agents, Prompt Injection, HTTP/WAF, Cyber, and Safety.",
+        "Specialized models peak on 1-2 axes. Zeus-Cyber-4B is the only "
+        "sub-30 ms model across Agents, PI, HTTP/WAF, Cyber, and Safety.",
         "Normalized 0-100% scale; Speed/Cost reflects log-inverted latency "
         "and unit cost per 1M evaluations.",
         "".join(parts),
@@ -561,7 +561,7 @@ def fig3_leaderboard_standing(data: dict[str, Any], t: ThemeTokens) -> str:
             36,
             112,
             [
-                ("Fencio Zeus-4B", 85.7, True),
+                ("Fencio Zeus-Cyber-4B", 89.9, True),
                 ("Cisco DefenseClaw S7", 62.9, False),
                 ("Meta LlamaFirewall", 57.5, False),
                 ("IBM Granite 3.3 (8B)", 48.2, False),
@@ -574,8 +574,8 @@ def fig3_leaderboard_standing(data: dict[str, Any], t: ThemeTokens) -> str:
             500,
             112,
             [
-                ("Fencio Zeus-4B (@0.92)", 95.3, True),
-                ("Fencio Zeus-4B (@0.50)", 93.2, True),
+                ("Zeus-Cyber-4B (@0.92)", 95.3, True),
+                ("Zeus-Cyber-4B (@0.50)", 93.8, True),
                 ("InjecGuard / PIGuard", 83.0, False),
                 ("ProtectAI DeBERTa-v3", 58.0, False),
                 ("Meta PromptGuard", 55.0, False),
@@ -587,7 +587,7 @@ def fig3_leaderboard_standing(data: dict[str, Any], t: ThemeTokens) -> str:
             340,
             [
                 ("Qwen3Guard-8B (2x)", 87.2, False),
-                ("Fencio Zeus-4B (@0.92)", 85.4, True),
+                ("Zeus-Cyber-4B (@0.92)", 85.1, True),
                 ("NVIDIA NemoGuard-8B", 83.5, False),
                 ("AI2 WildGuard-7B", 80.8, False),
                 ("ShieldGemma-27B", 77.4, False),
@@ -599,9 +599,9 @@ def fig3_leaderboard_standing(data: dict[str, Any], t: ThemeTokens) -> str:
             500,
             340,
             [
-                ("Zeus-4B 64KB Padding", 99.2, True),
-                ("Zeus-4B CSIC 2010", 96.8, True),
-                ("Zeus-4B CyberSecEval", 89.4, True),
+                ("Zeus-Cyber-4B 64KB Pad", 100.0, True),
+                ("Zeus-Cyber-4B CSIC", 96.9, True),
+                ("Zeus-Cyber-4B MITRE", 89.9, True),
                 ("open-appsec (GTW)", 75.7, False),
                 ("OWASP Coraza (GTW)", 63.1, False),
                 ("ModSecurity v3 (GTW)", 50.5, False),
@@ -666,10 +666,10 @@ def fig3_leaderboard_standing(data: dict[str, Any], t: ThemeTokens) -> str:
         H,
         "FIGURE 3 · COMPETITIVE STANDING",
         "Head-to-Head Standing Across Four Revered Public Leaderboards",
-        "Fixed 0%-100% score axes comparing Zeus-4B against top open and "
-        "commercial peers across each benchmark family.",
-        "Panel A: Zeus 4-suite overlap (85.7%) vs Cisco S7 13-set F1 "
-        "(62.9%); Panel D peers: GoTestWAF.",
+        "Fixed 0%-100% score axes comparing Zeus-Cyber-4B against top open "
+        "and commercial peers across each benchmark family.",
+        "Panel A: Zeus-Cyber-4B 4-suite overlap (89.9%) vs Cisco S7 13-set "
+        "F1 (62.9%); Panel D peers: GoTestWAF.",
         "".join(parts),
         t,
     )
@@ -690,19 +690,19 @@ def fig4_f1_vs_fpr(data: dict[str, Any], t: ThemeTokens) -> str:
     ox, oy, pw, ph = 36, 112, 908, 304
     pl, pr, pt, pb = 62, 34, 24, 46
     pts = [
-        ("SecureAI HTTP", 0.0, 100.0, False, 14, 4, "start"),
-        ("InjecAgent Base", 0.0, 97.0, False, 14, 5, "start"),
-        ("CSIC 2010 HTTP", 0.7, 96.7, False, 195, -10, "start"),
+        ("SecureAI HTTP", 0.5, 99.9, False, 14, 4, "start"),
+        ("InjecAgent Base", 0.0, 98.3, False, 14, 5, "start"),
+        ("CSIC 2010 HTTP", 0.8, 96.7, False, 195, -10, "start"),
         ("SecACE CVEs", 0.0, 95.7, False, 14, 15, "start"),
         ("NotInject Benign Acc", 4.7, 95.3, False, 130, 6, "start"),
-        ("AgentDojo Tool-Res", 5.3, 91.9, False, 14, 5, "start"),
-        ("CyberSecEval MITRE", 0.0, 89.4, False, 14, 4, "start"),
-        ("ASB Tools (ICLR '25)", 5.6, 85.9, False, 14, 4, "start"),
-        ("MCPTox Paired", 2.0, 83.6, False, 14, 4, "start"),
-        ("ToxicChat (@0.92)", 4.3, 80.8, False, 14, 4, "start"),
-        ("OR-Bench Hard", 3.2, 75.9, False, 14, 4, "start"),
-        ("WildGuardMix Prompt (Gap)", 5.3, 69.0, True, 14, 4, "start"),
-        ("GoTestWAF Synth-FP (Gap)", 36.9, 76.0, True, -12, -10, "end"),
+        ("AgentDojo Tool-Res", 7.8, 93.3, False, 14, 5, "start"),
+        ("CyberSecEval MITRE", 0.0, 89.9, False, 14, 4, "start"),
+        ("MCPTox Paired", 3.6, 87.9, False, 14, 4, "start"),
+        ("ASB Tools (ICLR '25)", 4.2, 84.9, False, 14, 4, "start"),
+        ("ToxicChat (@0.92)", 5.1, 80.9, False, 14, 4, "start"),
+        ("OR-Bench Hard", 3.2, 75.0, False, 14, 4, "start"),
+        ("WildGuardMix Prompt (Gap)", 6.6, 72.1, True, 14, 4, "start"),
+        ("GoTestWAF Synth-FP (Gap)", 48.2, 71.3, True, -12, -10, "end"),
     ]
 
     def sx(v: float) -> float:
@@ -714,7 +714,7 @@ def fig4_f1_vs_fpr(data: dict[str, Any], t: ThemeTokens) -> str:
         Returns:
             SVG X coordinate in pixels.
         """
-        return ox + pl + (v / 42.0) * (pw - pl - pr)
+        return ox + pl + (v / 52.0) * (pw - pl - pr)
 
     def sy(v: float) -> float:
         """Map F1 percentage to SVG Y coordinate.
@@ -749,7 +749,7 @@ def fig4_f1_vs_fpr(data: dict[str, Any], t: ThemeTokens) -> str:
             f'fill="{t.text_muted}" font-family="{FONT_MONO}" '
             f'font-size="11">{v}%</text>'
         )
-    for v in (0, 5, 10, 20, 30, 40):
+    for v in (0, 5, 10, 20, 30, 40, 50):
         xx = sx(float(v))
         parts.append(
             f'<line x1="{xx:.1f}" y1="{oy + pt}" x2="{xx:.1f}" '
@@ -1015,13 +1015,13 @@ def fig6_honest_gaps(data: dict[str, Any], t: ThemeTokens) -> str:
         parts.append(
             f'<text x="{ox + pl + wz + 8:.1f}" y="{yy + 27.5:.1f}" '
             f'fill="{t.brand}" font-family="{FONT_MONO}" font-size="11" '
-            f'font-weight="700">{it["zeus_score"]:.1f}% (Zeus-4B)</text>'
+            f'font-weight="700">{it["zeus_score"]:.1f}% (Zeus-Cyber)</text>'
         )
     return wrap_frame(
         W,
         H,
         "FIGURE 6 · TRANSPARENT LIMITATIONS",
-        "Where Specialized Single-Domain Peers Still Beat Zeus-4B",
+        "Where Specialized Single-Domain Peers Still Beat Zeus-Cyber-4B",
         "Published alongside our wins so security engineers and researchers "
         "know exact model scope boundaries before deployment.",
         "WildGuard-7B: 92K WildGuardTrain; "
